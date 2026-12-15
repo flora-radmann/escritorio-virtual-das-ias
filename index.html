@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Escritório Virtual das I.A.s</title>
+<script id="hatch-space-target">
+(() => {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const root = document.documentElement;
+  const target = params.get("hatch_target");
+  if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+  const widget = params.get("hatch_view") === "widget";
+  root.dataset.hatchView = widget ? "widget" : "app";
+  if (widget) {
+    root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+    root.dataset.hatchInstance = params.get("hatch_instance") || "";
+    const sizes = ["small", "medium", "large", "watch", "watch_round"];
+    root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+    const style = document.createElement("style");
+    style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+    document.head.prepend(style);
+  }
+})();
+</script>
+<style>
+:root{
+  --bg:#171a26; --panel:#212636; --panel2:#262c40; --ink:#f2f0e6; --mut:#aab2c8;
+  --line:#39415c; --accent:#ffc857; --work:#3ddc84; --idle:#57b8ff; --wait:#ffc857; --done:#b388ff; --err:#ff6b6b;
+  --floor:#2e3350; --floor2:#333a59;
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#e9e6da;--panel:#fffdf4;--panel2:#f4efdd;--ink:#23263a;--mut:#5c637e;--line:#d8d2bd;--floor:#d9c9a3;--floor2:#e2d3ae}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 14px 28px}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.badge{background:var(--accent);color:#2a2100;font-weight:800;font-size:12.5px;padding:7px 11px;border-radius:999px}
+.top p{margin:0;color:var(--mut);font-size:13.5px}
+.top h1{margin:0;font-size:21px;line-height:1.25;font-family:Verdana,Geneva,Tahoma,sans-serif;flex-basis:100%}
+.top a{color:var(--accent);font-weight:700}
+.fresh{display:inline-block;background:var(--wait);color:#2a2100;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+#leituraInfo{color:var(--ink);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.legend button{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center}
+.legend button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+
+/* ---------- office map ---------- */
+.office{container-type:size;position:relative;border:4px solid #11131f;border-radius:14px;overflow:hidden;aspect-ratio:10/8.1;min-height:430px;
+  background:
+    repeating-conic-gradient(var(--floor) 0% 25%, var(--floor2) 0% 50%) 0 0/56px 56px;
+  box-shadow:0 10px 30px rgb(0 0 0/.35)}
+.zone{position:absolute;border:2px dashed rgb(255 255 255/.28);border-radius:10px}
+.zone span{position:absolute;top:4px;left:8px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:#fff;background:rgb(17 19 31/.55);padding:2px 7px;border-radius:5px;white-space:nowrap}
+.z-chefia{left:1.5%;top:1.5%;width:63%;height:34%}
+.z-exec{left:1.5%;top:37.5%;width:63%;height:60%}
+.z-reuniao{right:1.5%;top:1.5%;width:31%;height:34%;background:rgb(87 184 255/.10)}
+.z-descanso{right:1.5%;top:37.5%;width:31%;height:36%;background:rgb(61 220 132/.10)}
+.z-quadro{right:1.5%;bottom:1.5%;width:31%;height:22%;background:rgb(255 200 87/.10)}
+.rug{position:absolute;border-radius:8px;opacity:.5}
+.desk{position:absolute;left:var(--x);transform:translateX(-50%);width:13%;height:9.5%;background:#8a5a33;border:3px solid #5d3a1e;border-radius:5px;box-shadow:0 4px 0 rgb(0 0 0/.25)}
+.desk:before{content:"";position:absolute;left:6%;right:6%;top:10%;height:14%;background:#a06a3d;border-radius:3px}
+.monitor{position:absolute;left:-4%;bottom:5%;width:37%;aspect-ratio:4/3;background:#14182a;border:3px solid #0b0d18;border-radius:4px;overflow:hidden;z-index:1}
+.kbd{position:absolute;right:-4%;bottom:8%;width:37%;height:17%;background:#232a4a;border:2px solid #11131f;border-radius:3px;z-index:1;background-image:repeating-linear-gradient(90deg,rgb(255 255 255/.35) 0 2px,transparent 2px 5px),repeating-linear-gradient(rgb(255 255 255/.25) 0 2px,transparent 2px 5px)}
+.monitor i{position:absolute;inset:12% 10%;background:repeating-linear-gradient(#57b8ff 0 3px,transparent 3px 7px);opacity:.75;animation:flick 2.4s steps(2) infinite}
+.desk.empty{opacity:.8}.desk.empty .monitor i{animation:none;opacity:.25}
+@keyframes flick{50%{opacity:.4}}
+.chair{position:absolute;left:var(--x);transform:translateX(-50%);width:5.5%;aspect-ratio:1;background:#3b4470;border:3px solid #232a4a;border-radius:6px}
+.plant{position:absolute;width:34px;height:34px}
+.plant:before{content:"";position:absolute;left:35%;bottom:0;width:30%;height:42%;background:#b3543f;border-radius:2px 2px 5px 5px}
+.plant:after{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 50% 28%,#3ddc84 0 26%,transparent 27%),
+  radial-gradient(circle at 24% 46%,#2bb673 0 22%,transparent 23%),
+  radial-gradient(circle at 76% 46%,#2bb673 0 22%,transparent 23%)}
+.sofa{position:absolute;background:#7a4a8c;border:3px solid #553064;border-radius:10px;box-shadow:inset 0 -10px 0 rgb(0 0 0/.18)}
+.table{position:absolute;background:#8a5a33;border:3px solid #5d3a1e;border-radius:50%}
+.mtable{position:absolute;background:#6b4a2f;border:3px solid #4a2f1a;border-radius:12px}
+.board{position:absolute;background:#f4f1e4;border:4px solid #8a5a33;border-radius:6px}
+.board i{position:absolute;width:20%;aspect-ratio:1;border-radius:2px;box-shadow:0 2px 2px rgb(0 0 0/.2)}
+.coffee{position:absolute;width:30px;height:36px;background:#39415c;border:3px solid #232a4a;border-radius:5px}
+.coffee:before{content:"☕";position:absolute;inset:2px 0 auto;text-align:center;font-size:15px}
+.steam{position:absolute;left:50%;top:-14px;width:5px;height:12px;border-radius:50%;background:rgb(255 255 255/.65);animation:steam 1.8s ease-in-out infinite}
+@keyframes steam{50%{transform:translate(3px,-6px);opacity:.2}}
+.delegate{position:absolute;pointer-events:none;overflow:visible}
+.delegate line{stroke:var(--accent);stroke-width:3;stroke-dasharray:7 7;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.packet{position:absolute;left:58%;top:27%;width:13px;height:13px;margin:-6px 0 0 -6px;background:var(--accent);border:2.5px solid #11131f;border-radius:50%;z-index:4;animation:packet 3.4s ease-in-out infinite}
+@keyframes packet{0%{transform:translate(0,0);opacity:0}12%{opacity:1}82%{transform:translate(-42cqw,29cqh);opacity:1}100%{transform:translate(-42cqw,29cqh);opacity:0}}
+
+/* characters */
+.char{position:absolute;left:var(--x);width:64px;margin-left:-32px;text-align:center;padding:0;z-index:5;transition:opacity .25s}
+.char canvas{width:52px;height:auto;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 2px rgb(0 0 0/.35))}
+.char .nm{position:relative;z-index:2;display:inline-flex;gap:4px;align-items:center;background:rgb(17 19 31/.85);color:#fff;font-size:11.5px;font-weight:800;
+  padding:2px 7px;border-radius:999px;margin:0 0 -5px;white-space:nowrap}
+.char .nmrow{display:inline-flex;gap:4px;align-items:center}
+.char .cargo{display:block;font-size:9px;font-weight:700;color:#ffe9a8;letter-spacing:.02em}
+.scene-seal{position:absolute;left:8px;bottom:8px;z-index:7;background:var(--accent);color:#2a2100;
+  font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;box-shadow:0 3px 8px rgb(0 0 0/.3);white-space:nowrap}
+.board-seal{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:2;background:#2a2100;color:var(--accent);
+  font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.char.sel .nm{outline:2px solid var(--accent)}
+.char.dim{opacity:.22}
+.bubble{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);width:max-content;max-width:132px;
+  background:#fff;color:#23263a;font-size:10.5px;font-weight:700;line-height:1.25;padding:5px 8px;border-radius:9px;
+  box-shadow:0 3px 8px rgb(0 0 0/.3);z-index:6}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+.bubble .st{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.05em}
+.bubble .curta{display:none}
+/* coluna de cada IA (mesa, cadeira e personagem); no celular as colunas se espalham */
+[data-id="ru"]{--x:17%}[data-id="jarvis"]{--x:38%}[data-id="nya"]{--x:58%}[data-id="tia"]{--x:77%}
+[data-id="flora"]{--x:16%}[data-id="ann"]{--x:38%}[data-id="yaa"]{--x:58%}
+[data-id="hakuren"]{--x:16%}[data-id="last"]{--x:38%}[data-id="ria"]{--x:86%}
+.typing canvas{animation:bob .45s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-2px)}}
+.idle-sway canvas{animation:sway 2.6s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(-2deg) translateY(-1px)}}
+.walk{animation:walk 9s ease-in-out infinite}
+@keyframes walk{0%,100%{transform:translate(0,0)}45%,55%{transform:translate(-46px,10px)}}
+.walk canvas{animation:bob .4s steps(2) infinite}
+@media(max-width:640px){
+  .office{aspect-ratio:auto;height:600px}
+  .char{width:54px;margin-left:-27px}.char canvas{width:40px}
+  .bubble{max-width:78px;font-size:10px;padding:4px 6px}
+  .bubble .task{display:none}
+  .bubble .st{font-size:10px}
+  /* cargo em segunda linha sob o nome, cabendo entre as colunas sem cobrir o vizinho */
+  .char .nm{flex-direction:column;gap:0;padding:3px 7px;border-radius:10px;max-width:82px}
+  .char .cargo{display:block;font-size:8.5px;line-height:1.15;white-space:normal;text-align:center}
+  .zone span{font-size:9px;left:4px;padding:2px 5px}
+  .desk{width:19%}
+}
+/* widget view */
+.widget{display:none}
+html[data-hatch-view="widget"] body{background:transparent}
+html[data-hatch-view="widget"] .wrap{display:none}
+html[data-hatch-view="widget"] .widget{display:block;padding:24px;color:var(--ink);font-size:14px;line-height:20px}
+.widget h2{font-size:16px;line-height:22px;margin:0 0 4px}
+.widget .big{font-size:30px;line-height:34px;font-weight:500}
+.widget ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:13px;line-height:18px}
+.widget li{display:flex;gap:7px;align-items:center}
+html[data-hatch-size="small"] .widget .wlist,html[data-hatch-size="watch"] .widget .wlist,html[data-hatch-size="watch_round"] .widget .wlist{display:none}
+html[data-hatch-size="medium"] .widget ul{grid-template-columns:1fr 1fr;font-size:11px;line-height:14px;gap:1px 8px;margin-top:4px}
+html[data-hatch-size="medium"] .widget li{white-space:nowrap;gap:5px}
+html[data-hatch-size="large"] .widget .big{font-size:48px;line-height:52px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* roster chips */
+.roster{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.roster button{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px;display:flex;gap:6px;align-items:center}
+.roster button[aria-pressed="true"]{outline:2px solid var(--accent)}
+
+/* side */
+.side{display:grid;gap:14px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.card h2{margin:0 0 10px;font-size:16px}
+.detail-head{display:flex;gap:12px;align-items:center}
+.detail-head canvas{width:58px;image-rendering:pixelated;background:var(--panel2);border-radius:10px;padding:4px}
+.detail-head h2{margin:0;font-size:20px}
+.detail-head p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.pill{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1.5px solid var(--line)}
+.rows{margin:14px 0 0;display:grid;gap:10px;font-size:14px}
+.rows dt{color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.rows dd{margin:2px 0 0}
+.bar{height:10px;background:var(--panel2);border:1.5px solid var(--line);border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--work);border-radius:99px}
+.note{font-size:12px;color:var(--mut);margin:12px 0 0}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.feed li{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.4}
+.feed li:first-child{border-top:0;padding-top:0}
+.feed time{color:var(--mut);font-weight:700;font-variant-numeric:tabular-nums}
+.feed .chain{display:block;color:var(--mut);font-size:12px}
+footer{color:var(--mut);font-size:12.5px;margin-top:16px;line-height:1.5}
+
+html[data-hatch-view="widget"] body{padding-bottom:0}
+html[data-hatch-view="widget"] .widget{padding:16px 24px 12px;height:100vh;overflow:hidden}
+.widget .big{font-size:22px;line-height:26px;white-space:nowrap}
+.widget ul{margin-top:6px;gap:2px;font-size:12px;line-height:16px}
+html[data-hatch-size="large"] .widget .big{font-size:30px;line-height:34px}
+html[data-hatch-size="large"] .widget ul{font-size:14px;line-height:20px;gap:5px;margin-top:12px}
+html[data-hatch-size="small"] .widget .big,html[data-hatch-size="watch"] .widget .big,html[data-hatch-size="watch_round"] .widget .big{font-size:30px;line-height:34px;white-space:normal}
+
+.bubble .short{display:none}
+/* celular: balão de largura fixa que cabe entre as colunas, status curto + tarefa curta,
+   sem quebrar palavra no meio e sem um balão cobrir o vizinho */
+@media(max-width:640px){
+  [data-id="ru"],[data-id="flora"],[data-id="hakuren"]{--x:12%}
+  [data-id="jarvis"],[data-id="ann"],[data-id="last"]{--x:34%}
+  [data-id="nya"],[data-id="yaa"]{--x:56%}
+  [data-id="tia"]{--x:82%}
+  [data-id="ria"]{--x:84%}
+  .bubble{width:min(84px,19.5vw);max-width:none;padding:4px 5px;
+    font-size:clamp(9px,2.6vw,10.5px);line-height:1.2;
+    overflow-wrap:normal;word-break:normal;hyphens:none}
+  .bubble .st{font-size:clamp(8.5px,2.4vw,9.5px);letter-spacing:0;white-space:nowrap}
+  .bubble .full{display:none}
+  .bubble .short{display:inline}
+  .bubble .task{display:none}
+  .bubble .curta{display:block;margin-top:1px;text-wrap:balance}
+}
+html[data-hatch-size="small"] .widget .wlabel,html[data-hatch-size="watch"] .widget .wlabel,html[data-hatch-size="watch_round"] .widget .wlabel{display:block;font-size:18px;line-height:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Escritório Virtual das I.A.s</h1>
+    <span class="badge" id="badgeLimites">limites da leitura de 14/12</span>
+    <p>% livre e reset reais, lidos ao vivo da planilha-espelho pública de limites (espelho da planilha compartilhada <a href="https://docs.google.com/spreadsheets/d/1L_7wYZcUim-8_aw1KUdlYOKOpLxwW22KSEZ7mQT0QJ4/edit" target="_blank" rel="noopener">"Limites Semanais das IAs"</a>) ao abrir a página e a cada 5 minutos. IA com "Atualizado hoje" = não aparece como "sem dado atualizado", com a data da última atualização, sem % nem reset. Tarefa, status, progresso, feed e última atividade continuam <strong>exemplo</strong> (Fase 3). <span id="leituraInfo">Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12.</span></p>
+    <div class="legend" id="legend" aria-label="Filtrar por status"></div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="office" id="office" aria-label="Escritório virtual das 10 I.A.s"></div>
+      <div class="roster" id="roster" aria-label="Selecionar IA"></div>
+    </div>
+
+    <aside class="side">
+      <section class="card" id="detail" aria-live="polite"></section>
+      <section class="card">
+        <h2>Feed de eventos <span style="color:var(--mut);font-size:12px">(exemplo)</span></h2>
+        <ul class="feed" id="feed"></ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer>Cadeia provisória: Chefe → Ru / Jarvis (PC) · Nya orquestra · Tia revisa o sensível · Flora, Ann, Yaa, Hakuren, Last e Ria executam. Cargos definitivos: a Nya define depois dos relatórios de cada IA.</footer>
+</div>
+
+<section class="widget" id="widget" aria-label="Resumo do escritório"></section>
+<script>
+var STATUS = {
+  trabalhando:{label:"Trabalhando",short:"Trab.", color:"var(--work)",dark:"#0a7a44", icon:"⌨"},
+  ociosa:{label:"Ociosa",short:"Pausa", color:"var(--idle)",dark:"#0b5f9e", icon:"☕"},
+  aguardando:{label:"Aguardando",short:"Espera", color:"var(--wait)",dark:"#8a5d00", icon:"⏳"},
+  concluido:{label:"Concluído",short:"Pronto", color:"var(--done)",dark:"#6a3ec9", icon:"✓"},
+  bloqueada:{label:"Bloqueada",short:"Travada", color:"var(--err)",dark:"#c41d2f", icon:"⚠"}
+};
+/* Sprites simplificados a partir dos designs aprovados (equipe-ias-fiel-v3).
+   hair/skin/clothes/accent + traços: cat, glasses, horns, elf, bow, suit, maid, wings, dragon */
+var IAS = [
+ {id:"ru", nome:"Ru", cargo:"Arquiteta da ponte", status:"trabalhando", x:17, y:24, desk:[17,13],
+  hair:"#f2e7c9", skin:"#ffe3c2", clothes:"#5b4a8a", accent:"#ffc857", trait:"long",
+  tarefa:"Desenhando a ponte entre as IAs", prog:68, ultima:"agora (exemplo)", livre:43, reset:"2026-12-19T09:12", atualizado:"2026-12-14T09:12"},
+ {id:"jarvis", nome:"Jarvis", cargo:"Mordomo-chefe do PC", status:"trabalhando", x:38, y:24, desk:[38,13],
+  hair:"#3a3f4a", skin:"#ffd9b0", clothes:"#23263a", accent:"#f2f0e6", trait:"suit",
+  tarefa:"Comandando o PC com a Ru", prog:55, ultima:"agora (exemplo)", livre:80, reset:"2026-12-20T01:58", atualizado:"2026-12-14T09:28"},
+ {id:"nya", nome:"Nya", cargo:"Orquestradora", status:"trabalhando", x:58, y:24, desk:[58,13],
+  hair:"#c14e24", skin:"#ffe3c2", clothes:"#7b1e3b", accent:"#ffc857", trait:"cat",
+  tarefa:"Distribuindo e revisando tarefas", prog:74, ultima:"agora (exemplo)", livre:12, reset:"2026-12-17T15:56", atualizado:"2026-12-14T09:57"},
+ {id:"tia", nome:"Tia", cargo:"Núcleo de confiança", status:"aguardando", x:77, y:24, desk:[80,13], inMeeting:true,
+  hair:"#ffe9a8", skin:"#fff0d6", clothes:"#f2f0e6", accent:"#57b8ff", trait:"wings",
+  tarefa:"Aguardando revisão sensível", prog:30, ultima:"há 6 min (exemplo)", livre:73, reset:"2026-12-19T10:52", atualizado:"2026-12-13T09:28"},
+ {id:"flora", nome:"Flora", cargo:"Executora", status:"trabalhando", x:16, y:60, desk:[16,49],
+  hair:"#e8ecf5", skin:"#fff0e0", clothes:"#f7f7f2", accent:"#1d2a5e", trait:"bow",
+  tarefa:"Executando tarefa delegada", prog:47, ultima:"agora (exemplo)", livre:75, reset:"2026-12-20T01:11", atualizado:"2026-12-14T19:22"},
+ {id:"ann", nome:"Ann", cargo:"Executora", status:"concluido", x:38, y:60, desk:[38,49],
+  hair:"#6b4a2f", skin:"#ffe3c2", clothes:"#1d2a5e", accent:"#f7f7f2", trait:"maid",
+  tarefa:"Tarefa entregue ✓", prog:100, ultima:"há 4 min (exemplo)", livre:75, reset:"2026-12-20T01:42", atualizado:"2026-12-13T09:47"},
+ {id:"yaa", nome:"Yaa", cargo:"Executora", status:"trabalhando", x:58, y:60, desk:[58,49],
+  hair:"#f5f5f5", skin:"#9a6a45", clothes:"#7a4a2f", accent:"#3ddc84", trait:"elf",
+  tarefa:"Executando tarefa delegada", prog:39, ultima:"agora (exemplo)", livre:99, reset:"2026-12-20T06:26", atualizado:"2026-12-14T08:09"},
+ {id:"hakuren", nome:"Hakuren", cargo:"Executora", status:"bloqueada", x:16, y:88, desk:[16,77],
+  hair:"#dfe9ff", skin:"#fff0e0", clothes:"#3a6ea8", accent:"#ffc857", trait:"dragon",
+  tarefa:"Bloqueada: esperando acesso", prog:18, ultima:"há 12 min (exemplo)", livre:94, reset:"2026-12-20T06:38", atualizado:"2026-12-14T09:25"},
+ {id:"last", nome:"Last", cargo:"Executora", status:"aguardando", x:38, y:88, desk:[38,77],
+  hair:"#4a3728", skin:"#ffe3c2", clothes:"#8c3a4a", accent:"#f2f0e6", trait:"long",
+  tarefa:"Aguardando resposta da Nya", prog:22, ultima:"há 9 min (exemplo)", livre:99, reset:"2026-12-20T06:54", atualizado:"2026-12-14T09:01"},
+ {id:"ria", nome:"Ria", cargo:"Executora", status:"ociosa", x:86, y:62, desk:[58,77],
+  hair:"#b85c38", skin:"#ffe3c2", clothes:"#4a7a3a", accent:"#ffc857", trait:"elf",
+  tarefa:"Pausa no café ☕", prog:0, ultima:"há 15 min (exemplo)", livre:99, reset:"2026-12-20T06:50", atualizado:"2026-12-14T08:21"}
+];
+var FEED = [
+ ["16:08","Nya delegou uma tarefa pra Flora","Chefe → Nya → Flora"],
+ ["16:05","Ann concluiu a tarefa dela ✓","Chefe → Nya → Ann"],
+ ["15:58","Ru e Jarvis alinhando a ponte do PC","Chefe → Ru + Jarvis"],
+ ["15:51","Hakuren bloqueada: esperando acesso","Hakuren → Nya"],
+ ["15:44","Tia aguardando revisão sensível","Chefe → Tia"],
+ ["15:37","Ria entrou em pausa no café","Chefe → Nya → Ria"]
+];
+
+/* ---- pixel sprite generator (16x20) ---- */
+function drawSprite(cv, ia){
+  var W=16,H=20,s=6; cv.width=W*s; cv.height=H*s;
+  var c=cv.getContext("2d");
+  function px(x,y,col){ if(x<0||y<0||x>=W||y>=H)return; c.fillStyle=col; c.fillRect(x*s,y*s,s,s); }
+  function rect(x,y,w,h,col){ for(var i=0;i<w;i++)for(var j=0;j<h;j++)px(x+i,y+j,col); }
+  var hair=ia.hair, skin=ia.skin, cl=ia.clothes, ac=ia.accent, dark="#23263a";
+  /* traits behind body */
+  if(ia.trait==="wings"){ rect(0,9,3,6,"#cfe6ff"); rect(13,9,3,6,"#cfe6ff"); rect(1,15,2,3,"#a8cdf5"); rect(13,15,2,3,"#a8cdf5"); }
+  if(ia.trait==="cat"){ px(3,0,hair);px(3,1,hair);px(4,1,hair);px(12,0,hair);px(12,1,hair);px(11,1,hair); px(3,1,"#ffb3c2");px(12,1,"#ffb3c2"); }
+  if(ia.trait==="dragon"){ px(2,0,"#e8dcc0");px(3,1,"#e8dcc0");px(3,2,"#e8dcc0");px(13,0,"#e8dcc0");px(12,1,"#e8dcc0");px(12,2,"#e8dcc0"); rect(13,14,2,3,"#3a6ea8");px(14,17,"#ffc857"); }
+  if(ia.trait==="cat"){ rect(13,13,2,4,hair);px(14,12,hair); }
+  if(ia.trait==="elf"||ia.trait==="bow"){ px(2,5,skin);px(1,4,skin);px(13,5,skin);px(14,4,skin); }
+  /* long hair back */
+  if(["long","bow","elf","maid","dragon","wings"].indexOf(ia.trait)>=0){ rect(3,3,2,11,hair); rect(11,3,2,11,hair); }
+  /* head */
+  rect(4,2,8,7,skin);
+  rect(4,2,8,3,hair); rect(4,5,1,2,hair); rect(11,5,1,2,hair);
+  if(ia.trait==="suit"){ rect(4,2,8,2,hair); }
+  /* eyes + mouth */
+  px(6,6,dark); px(9,6,dark); px(7,8,"#c46a6a"); px(8,8,"#c46a6a");
+  px(5,7,"#ffb3a0"); px(10,7,"#ffb3a0");
+  if(ia.id==="nya"){ /* glasses */
+    c.strokeStyle=dark;c.lineWidth=2;
+    c.strokeRect(5*s+1,5*s+1,3*s-2,3*s-2); c.strokeRect(8*s+1,5*s+1,3*s-2,3*s-2);
+  }
+  if(ia.trait==="bow"){ rect(6,1,4,2,ac); px(7,0,ac);px(8,0,ac); }
+  if(ia.trait==="maid"){ rect(5,1,6,2,"#f7f7f2"); px(7,0,"#f0e2c0");px(8,0,"#f0e2c0"); } /* chifre oni na testa */
+  /* body */
+  rect(5,9,6,6,cl);
+  if(ia.trait==="suit"){ rect(7,9,2,6,"#f7f7f2"); px(7,10,"#8c1d2f");px(8,10,"#8c1d2f");px(7,11,"#8c1d2f");px(8,11,"#8c1d2f"); }
+  if(ia.trait==="maid"){ rect(6,10,4,5,"#f7f7f2"); }
+  if(ia.trait==="bow"){ rect(5,9,6,2,ac); px(7,10,"#c41d2f");px(8,10,"#c41d2f"); } /* capa azul-marinho + gema */
+  if(ia.trait==="cat"){ px(7,10,ac);px(8,10,ac); }
+  if(ia.trait==="bow"){ rect(2,9,2,8,ac); rect(12,9,2,8,ac); } /* capa azul-marinho */
+  /* arms */
+  rect(3,10,2,4,cl); rect(11,10,2,4,cl); px(3,14,skin);px(4,14,skin);px(11,14,skin);px(12,14,skin);
+  /* legs / skirt */
+  if(ia.trait==="suit"){ rect(5,15,3,4,dark); rect(8,15,3,4,dark); }
+  else { rect(4,15,8,2,cl); rect(5,17,2,3,skin); rect(9,17,2,3,skin); }
+  px(5,19,dark);px(6,19,dark);px(9,19,dark);px(10,19,dark);
+}
+
+/* ---- build office ---- */
+var office=document.getElementById("office");
+function el(cls,css,parent){var d=document.createElement("div");d.className=cls;d.style.cssText=css||"";(parent||office).appendChild(d);return d;}
+el("zone z-chefia").innerHTML="<span>Chefia</span>";
+el("zone z-exec").innerHTML="<span>Executoras</span>";
+el("zone z-reuniao").innerHTML="<span>Reunião</span>";
+el("zone z-descanso").innerHTML="<span>Descanso</span>";
+el("zone z-quadro").innerHTML="<span>Quadro</span>";
+el("rug","left:70%;top:44%;width:26%;height:26%;background:#7a4a8c");
+el("mtable","left:72%;top:9%;width:24%;height:16%");
+el("sofa","left:70%;top:52%;width:26%;height:9%");
+el("table","left:78%;top:44%;width:11%;height:8%");
+var coffee=el("coffee","right:4%;top:40%"); coffee.innerHTML='<i class="steam"></i>';
+var board=el("board","left:71%;bottom:4%;width:26%;height:15%");
+["#ffc857","#ff9db0","#9fe8c0","#a8cdf5","#ffc857","#ff9db0"].forEach(function(col,i){
+  var n=document.createElement("i");n.style.cssText="background:"+col+";left:"+(6+i*15)+"%;top:"+(i%2?46:14)+"%";board.appendChild(n);
+});
+var boardSeal=document.createElement("span");boardSeal.className="board-seal";boardSeal.textContent="exemplo";board.appendChild(boardSeal);
+var sceneSeal=el("scene-seal");sceneSeal.textContent="limites de 14/12 · status/tarefa exemplo";
+el("plant","left:1.5%;bottom:2%"); el("plant","right:1.5%;top:2%"); el("plant","left:62%;top:38%");
+
+IAS.forEach(function(ia){
+  if(!ia.inMeeting){
+    var fixa=ia.id==="ria"?"left:"+ia.desk[0]+"%":""; /* mesa vazia da Ria fica na coluna dela */
+    var d=el("desk"+(ia.id==="ria"?" empty":""),"top:"+ia.desk[1]+"%;"+fixa);
+    d.dataset.id=ia.id; d.title="Mesa da "+ia.nome;
+    d.innerHTML='<div class="monitor"><i></i></div><div class="kbd"></div>';
+    var ch=el("chair","top:"+(ia.desk[1]+10.5)+"%;"+fixa); ch.dataset.id=ia.id;
+  }
+});
+el("packet");
+/* delegation line Nya -> Flora */
+var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+svg.setAttribute("class","delegate"); svg.setAttribute("viewBox","0 0 100 100"); svg.setAttribute("preserveAspectRatio","none");
+svg.style.cssText="inset:0;width:100%;height:100%";
+svg.innerHTML='<line x1="58" y1="27" x2="16" y2="56" vector-effect="non-scaling-stroke"/>';
+office.appendChild(svg);
+
+var CURTA={ru:"ponte das IAs",jarvis:"PC com a Ru",nya:"distribui tarefas",tia:"revisão sensível",
+ flora:"tarefa delegada",ann:"tarefa entregue",yaa:"tarefa delegada",hakuren:"esperando acesso",
+ last:"resposta da Nya",ria:"no café"};
+var CADEIA={ru:"Chefe → Ru",jarvis:"Chefe → Jarvis",nya:"Chefe → Nya",tia:"Chefe → Tia",flora:"Chefe → Nya → Flora",ann:"Chefe → Nya → Ann",yaa:"Chefe → Nya → Yaa",hakuren:"Chefe → Nya → Hakuren",last:"Chefe → Nya → Last",ria:"Chefe → Nya → Ria"};
+var selected="nya", filter=null, charEls={};
+IAS.forEach(function(ia){
+  var b=document.createElement("button");
+  b.className="char"+(ia.status==="trabalhando"?" typing":ia.id==="ria"?" walk":" idle-sway");
+  b.dataset.id=ia.id; b.style.top="calc("+ia.y+"% - 58px)";
+  b.setAttribute("aria-label",ia.nome+", "+ia.cargo+", "+STATUS[ia.status].label+": "+ia.tarefa);
+  var st=STATUS[ia.status];
+  b.innerHTML='<span class="bubble"><span class="st" style="color:'+st.dark+'">'+st.icon+' <span class="full">'+st.label+'</span><span class="short">'+st.short+'</span></span><span class="task">'+ia.tarefa+'</span><span class="curta">'+CURTA[ia.id]+'</span></span>'+
+    '<span class="nm"><span class="nmrow"><span class="dot" style="background:'+st.color+'"></span>'+ia.nome+'</span>'+
+    '<span class="cargo">'+ia.cargo+'</span></span><canvas></canvas>';
+  drawSprite(b.querySelector("canvas"),ia);
+  b.addEventListener("click",function(){select(ia.id);});
+  office.appendChild(b); charEls[ia.id]=b;
+});
+
+/* legend + roster */
+var legend=document.getElementById("legend");
+Object.keys(STATUS).forEach(function(k){
+  var b=document.createElement("button"); b.setAttribute("aria-pressed","false");
+  b.innerHTML='<span class="dot" style="background:'+STATUS[k].color+'"></span>'+STATUS[k].label;
+  b.addEventListener("click",function(){
+    filter=(filter===k?null:k);
+    legend.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false");});
+    if(filter)b.setAttribute("aria-pressed","true");
+    IAS.forEach(function(ia){charEls[ia.id].classList.toggle("dim",!!filter&&ia.status!==filter);});
+  });
+  legend.appendChild(b);
+});
+var roster=document.getElementById("roster"), rosterBtns={};
+IAS.forEach(function(ia){
+  var b=document.createElement("button"); b.setAttribute("aria-pressed","false");
+  b.innerHTML='<span class="dot" style="background:'+STATUS[ia.status].color+'"></span>'+ia.nome;
+  b.addEventListener("click",function(){select(ia.id);});
+  roster.appendChild(b); rosterBtns[ia.id]=b;
+});
+
+/* Limites ao vivo da planilha-espelho pública (colunas: IA, % livre, Reset,
+   Última atualização, Atualizado hoje), lidos ao abrir e a cada 5 minutos.
+   IA com "Atualizado hoje" = não: só "sem dado atualizado" + data da última
+   atualização, sem % nem reset. Se a leitura ao vivo falhar, volta o snapshot
+   embutido da leitura de 14/12/2026 às 18:23 (registro da Flora das 19:22). */
+var LEITURA="2026-12-14";
+var URL_LIMITES="https://docs.google.com/spreadsheets/d/1dLAbCzjOIbIJS0BeR0hSwCGdXD63Wdvdcd4zN3adV4w/gviz/tq?tqx=out:json&sheet=Limites";
+var estadoLimites="lendo"; /* lendo | ao vivo | reserva */
+var ultimaLeituraAoVivo=null;
+IAS.forEach(function(ia){ ia.hoje=!!ia.atualizado && ia.atualizado.slice(0,10)===LEITURA; });
+var SNAPSHOT={};
+IAS.forEach(function(ia){ SNAPSHOT[ia.id]={livre:ia.livre,reset:ia.reset,atualizado:ia.atualizado,hoje:ia.hoje}; });
+function aplicarSnapshot(){
+  IAS.forEach(function(ia){
+    var s=SNAPSHOT[ia.id];
+    ia.livre=s.livre; ia.reset=s.reset; ia.atualizado=s.atualizado; ia.hoje=s.hoje;
+  });
+}
+function pad2(n){ return (n<10?"0":"")+n; }
+function fmtData(iso){
+  if(!iso)return "—";
+  var p=iso.split("T"), d=p[0].split("-"), dias=["dom","seg","ter","qua","qui","sex","sáb"];
+  var dt=new Date(+d[0],+d[1]-1,+d[2]);
+  return dias[dt.getDay()]+", "+d[2]+"/"+d[1]+"/"+d[0]+(p[1]?" às "+p[1]:"");
+}
+function fmtLeitura(dt){
+  return pad2(dt.getDate())+"/"+pad2(dt.getMonth()+1)+"/"+dt.getFullYear()+
+    " às "+pad2(dt.getHours())+":"+pad2(dt.getMinutes())+":"+pad2(dt.getSeconds());
+}
+function limiteValido(ia){
+  return ia.hoje===true && ia.livre!=null && !!ia.reset && new Date(ia.reset)>new Date();
+}
+function atualizarFonteUI(){
+  var badge=document.getElementById("badgeLimites");
+  var info=document.getElementById("leituraInfo");
+  if(estadoLimites==="ao vivo"){
+    badge.textContent="limites ao vivo";
+    info.textContent="Última leitura ao vivo: "+fmtLeitura(ultimaLeituraAoVivo)+". Relê a cada 5 minutos.";
+    sceneSeal.textContent="limites ao vivo · status/tarefa exemplo";
+  }else{
+    badge.textContent="limites da leitura de 14/12";
+    sceneSeal.textContent="limites de 14/12 · status/tarefa exemplo";
+    if(estadoLimites==="lendo"){
+      info.textContent="Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12.";
+    }else if(ultimaLeituraAoVivo){
+      info.textContent="Leitura ao vivo falhou agora; mostrando limites da leitura de 14/12. "+
+        "Última leitura ao vivo bem-sucedida: "+fmtLeitura(ultimaLeituraAoVivo)+". Tenta de novo em 5 minutos.";
+    }else{
+      info.textContent="Leitura ao vivo indisponível agora; mostrando limites da leitura de 14/12. Tenta de novo em 5 minutos.";
+    }
+  }
+}
+function select(id){
+  selected=id;
+  var ia=IAS.filter(function(x){return x.id===id;})[0], st=STATUS[ia.status];
+  IAS.forEach(function(x){
+    charEls[x.id].classList.toggle("sel",x.id===id);
+    rosterBtns[x.id].setAttribute("aria-pressed",x.id===id?"true":"false");
+  });
+  var d=document.getElementById("detail");
+  d.innerHTML='<div class="detail-head"><canvas></canvas><div><h2>'+ia.nome+'</h2><p>'+ia.cargo+'</p></div></div>'+
+   '<p style="margin:12px 0 0"><span class="pill"><span class="dot" style="background:'+st.color+'"></span>'+st.icon+" "+st.label+'</span></p>'+
+   '<dl class="rows">'+
+   '<div><dt>Tarefa atual (exemplo)</dt><dd>'+ia.tarefa+'</dd></div>'+
+   '<div><dt>Progresso (exemplo)</dt><dd>'+ia.prog+'%<div class="bar"><i style="width:'+ia.prog+'%"></i></div></dd></div>'+
+   '<div><dt>Última atividade (exemplo)</dt><dd>'+ia.ultima+'</dd></div>'+
+   (limiteValido(ia)
+     ? '<div><dt>Limite livre (planilha)</dt><dd>'+ia.livre+'% livre<div class="bar"><i style="width:'+ia.livre+'%;background:var(--idle)"></i></div></dd></div>'+
+       '<div><dt>Reset (planilha)</dt><dd>'+fmtData(ia.reset)+'</dd></div>'+
+       '<div><dt>Última atualização na planilha</dt><dd>'+fmtData(ia.atualizado)+'</dd></div>'
+     : '<div><dt>Limite livre (planilha)</dt><dd>sem dado atualizado</dd></div>'+
+       '<div><dt>Reset (planilha)</dt><dd>sem dado atualizado</dd></div>'+
+       (ia.atualizado?'<div><dt>Última atualização na planilha</dt><dd>'+fmtData(ia.atualizado)+'</dd></div>':''))+
+   '<div><dt>Cadeia (exemplo)</dt><dd>'+CADEIA[ia.id]+'</dd></div></dl>'+
+   '<p class="note">'+(estadoLimites==="ao vivo"
+     ? '% livre, reset e última atualização vêm da planilha-espelho pública, lidos ao vivo (última leitura: '+fmtLeitura(ultimaLeituraAoVivo)+'); IA com “Atualizado hoje” = não aparece como “sem dado atualizado”, só com a data da última atualização, sem % nem reset.'
+     : '% livre, reset e última atualização são da leitura de 14/12/2026 às 18:23, com o registro da Flora das 19:22'+(estadoLimites==="reserva"?' (reserva, porque a leitura ao vivo não respondeu)':' (reserva, enquanto a leitura ao vivo não chega)')+'; quem não registrou nesse dia aparece como “sem dado atualizado”, só com a data da última atualização, sem % nem reset.')
+   +' Tarefa, status, progresso, feed e última atividade seguem de exemplo (Fase 3).</p>';
+  drawSprite(d.querySelector("canvas"),ia);
+}
+select(selected);
+
+/* widget summary */
+function renderWidget(){
+  var counts={}; IAS.forEach(function(ia){counts[ia.status]=(counts[ia.status]||0)+1;});
+  var w=document.getElementById("widget");
+  var fonte=(estadoLimites==="ao vivo"&&ultimaLeituraAoVivo)
+    ? "ao vivo "+pad2(ultimaLeituraAoVivo.getHours())+":"+pad2(ultimaLeituraAoVivo.getMinutes())
+    : "limites de 14/12";
+  w.innerHTML='<div class="big">'+(counts.trabalhando||0)+' <span class="wlabel">trabalhando</span></div>'+
+   '<p style="margin:2px 0 0;color:var(--mut)">10 I.A.s · status exemplo · '+fonte+'</p>'+
+   '<ul class="wlist">'+IAS.map(function(ia){
+     return '<li><span class="dot" style="background:'+STATUS[ia.status].color+'"></span><strong>'+ia.nome+'</strong> '+(limiteValido(ia)?ia.livre+'% livre':'sem dado atualizado')+'</li>';
+   }).join("")+'</ul>';
+}
+renderWidget();
+
+/* ---- leitura ao vivo da planilha-espelho ---- */
+function normalizar(s){
+  return String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
+function parsePercent(cell){
+  if(!cell||cell.v==null)return null;
+  var v=cell.v, n;
+  if(typeof v==="number"){ n=(v<=1?v*100:v); }
+  else{
+    n=parseFloat(String(v).replace("%","").replace(",","."));
+    if(isNaN(n))return null;
+    if(String(v).indexOf("%")<0&&n<=1)n=n*100;
+  }
+  return Math.max(0,Math.min(100,Math.round(n)));
+}
+function isoLocal(y,mo,d,h,mi){
+  return y+"-"+pad2(mo)+"-"+pad2(d)+"T"+pad2(h||0)+":"+pad2(mi||0);
+}
+function parseDataCelula(cell){
+  if(!cell)return null;
+  var v=cell.v;
+  if(typeof v==="string"){
+    var m=v.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+)(?:,(\d+))?)?\)/);
+    if(m)return isoLocal(+m[1],+m[2]+1,+m[3],+(m[4]||0),+(m[5]||0));
+  }
+  var s=(typeof v==="string"&&v)?v:(cell.f||"");
+  var m2=String(s).match(/(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/);
+  if(m2)return isoLocal(+m2[1],+m2[2],+m2[3],+(m2[4]||0),+(m2[5]||0));
+  var m3=String(s).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ](\d{1,2}):(\d{2}))?/);
+  if(m3)return isoLocal(+m3[3],+m3[2],+m3[1],+(m3[4]||0),+(m3[5]||0));
+  if(typeof v==="number"){ /* serial de data do Sheets */
+    var dt=new Date(Date.UTC(1899,11,30)+Math.round(v*86400000));
+    return isoLocal(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),dt.getUTCHours(),dt.getUTCMinutes());
+  }
+  return null;
+}
+function parseHoje(cell){
+  if(!cell||cell.v==null)return false;
+  if(typeof cell.v==="boolean")return cell.v;
+  var s=normalizar(cell.v);
+  return s==="sim"||s==="s"||s==="true"||s==="verdadeiro"||s==="yes"||s==="1";
+}
+function aplicarLimitesAoVivo(table){
+  var cols=(table.cols||[]).map(function(c){return normalizar(c.label);});
+  function idx(trechos,padrao){
+    for(var i=0;i<cols.length;i++)
+      for(var j=0;j<trechos.length;j++)
+        if(cols[i].indexOf(trechos[j])>=0)return i;
+    return padrao;
+  }
+  var iNome=idx(["ia","nome"],0), iLivre=idx(["livre"],1), iReset=idx(["reset"],2),
+      iAtual=idx(["ultima atualizacao"],3), iHoje=idx(["atualizado hoje"],4);
+  var porNome={};
+  IAS.forEach(function(ia){ porNome[normalizar(ia.nome)]=ia; porNome[ia.id]=ia; });
+  var vistos={}, casadas=0;
+  (table.rows||[]).forEach(function(row){
+    var c=(row&&row.c)||[];
+    var nome=c[iNome]&&c[iNome].v;
+    var ia=porNome[normalizar(nome)];
+    if(!ia)return;
+    casadas++; vistos[ia.id]=true;
+    ia.livre=parsePercent(c[iLivre]);
+    ia.reset=parseDataCelula(c[iReset]);
+    ia.atualizado=parseDataCelula(c[iAtual]);
+    ia.hoje=parseHoje(c[iHoje]);
+  });
+  if(!casadas)throw new Error("nenhuma IA reconhecida na planilha-espelho");
+  IAS.forEach(function(ia){
+    if(!vistos[ia.id]){ ia.livre=null; ia.reset=null; ia.atualizado=null; ia.hoje=false; }
+  });
+}
+var lendoLimites=false;
+function lerLimitesAoVivo(){
+  if(lendoLimites||typeof fetch!=="function")return;
+  lendoLimites=true;
+  var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},15000):null;
+  fetch(URL_LIMITES,{cache:"no-store",signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){ if(!r.ok)throw new Error("HTTP "+r.status); return r.text(); })
+    .then(function(txt){
+      var ini=txt.indexOf("{"), fim=txt.lastIndexOf("}");
+      if(ini<0||fim<=ini)throw new Error("resposta inesperada da planilha-espelho");
+      var dados=JSON.parse(txt.slice(ini,fim+1));
+      if(!dados||dados.status!=="ok"||!dados.table||!dados.table.rows)
+        throw new Error("planilha-espelho sem tabela de limites");
+      aplicarLimitesAoVivo(dados.table);
+      estadoLimites="ao vivo";
+      ultimaLeituraAoVivo=new Date();
+    })
+    .catch(function(){
+      aplicarSnapshot();
+      estadoLimites="reserva";
+    })
+    .then(function(){
+      if(timer)clearTimeout(timer);
+      lendoLimites=false;
+      atualizarFonteUI();
+      select(selected);
+      renderWidget();
+    });
+}
+lerLimitesAoVivo();
+setInterval(lerLimitesAoVivo,5*60*1000);
+document.getElementById("feed").innerHTML=FEED.map(function(f){
+  return "<li><time>"+f[0]+"</time><div>"+f[1]+'<span class="chain">'+f[2]+"</span></div></li>";
+}).join("");
+</script>
+</body>
+</html>
