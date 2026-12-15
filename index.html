@@ -108,12 +108,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 @keyframes packet{0%{transform:translate(0,0);opacity:0}12%{opacity:1}82%{transform:translate(-42cqw,29cqh);opacity:1}100%{transform:translate(-42cqw,29cqh);opacity:0}}
 
 /* characters */
-.char{position:absolute;left:var(--x);width:64px;margin-left:-32px;text-align:center;padding:0;z-index:5;transition:opacity .25s}
+.char{position:absolute;left:var(--x);width:130px;margin-left:-65px;text-align:center;padding:0;z-index:5;transition:opacity .25s}
 .char canvas{width:52px;height:auto;image-rendering:pixelated;display:block;margin:0 auto;filter:drop-shadow(0 4px 2px rgb(0 0 0/.35))}
-.char .nm{position:relative;z-index:2;display:inline-flex;gap:4px;align-items:center;background:rgb(17 19 31/.85);color:#fff;font-size:11.5px;font-weight:800;
-  padding:2px 7px;border-radius:999px;margin:0 0 -5px;white-space:nowrap}
-.char .nmrow{display:inline-flex;gap:4px;align-items:center}
-.char .cargo{display:block;font-size:9px;font-weight:700;color:#ffe9a8;letter-spacing:.02em}
+.char .nm{position:relative;z-index:2;display:inline-flex;flex-direction:column;gap:1px;align-items:center;background:rgb(17 19 31/.85);color:#fff;font-size:11.5px;font-weight:800;
+  padding:3px 7px;border-radius:10px;margin:0 0 -5px;max-width:126px}
+.char .nmrow{display:inline-flex;gap:4px;align-items:center;white-space:nowrap}
+.char .cargo{display:block;font-size:9px;font-weight:700;color:#ffe9a8;letter-spacing:.02em;line-height:1.2;text-align:center}
 .scene-seal{position:absolute;left:8px;bottom:8px;z-index:7;background:var(--accent);color:#2a2100;
   font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;box-shadow:0 3px 8px rgb(0 0 0/.3);white-space:nowrap}
 .board-seal{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:2;background:#2a2100;color:var(--accent);
@@ -234,7 +234,7 @@ html[data-hatch-size="small"] .widget .wlabel,html[data-hatch-size="watch"] .wid
     <h1>Escritório Virtual das I.A.s</h1>
     <span class="badge" id="badgeLimites">limites da leitura de 14/12</span>
     <p>% livre e reset reais, lidos ao vivo da planilha-espelho pública de limites (espelho resumido da planilha compartilhada da equipe) ao abrir a página e a cada 5 minutos. Validade por janela móvel: até 24h atualizado, 24–36h envelhecendo, mais de 36h vencido ("sem dado atualizado", só data e idade, sem % nem reset) — não zera à meia-noite. Se a sincronização do espelho passar de 30 minutos, o selo degrada para alerta vermelho. <span id="leituraInfo">Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12.</span></p>
-    <p class="aviso-exemplo"><strong>Honestidade dos dados:</strong> só % livre, reset e última atualização são reais (planilha). Tarefa, status, progresso, feed, cadeia e última atividade são <strong>exemplos de demonstração — não são tempo real</strong>. Tempo real é a Fase 3, que não está ativa. A idade de cada registro aparece no painel da IA, com a faixa da janela móvel (até 24h atualizado; 24–36h envelhecendo; acima de 36h vencido). <strong>Endereço oficial atual: este GitHub Pages.</strong> O Space/link antigo é snapshot de 14/12/2026 — não use como fonte atual.</p>
+    <p class="aviso-exemplo"><strong>Honestidade dos dados:</strong> só % livre, reset, última atualização e os cargos iniciais são reais (% livre, reset e última atualização vêm da planilha; os cargos iniciais foram definidos pelo Jarvis em 15/12/2026 a partir dos resumos, com Ann e Yaa provisórios). Tarefa, status, progresso, feed, cadeia e última atividade são <strong>exemplos de demonstração — não são tempo real</strong>. Tempo real é a Fase 3, que não está ativa. A idade de cada registro aparece no painel da IA, com a faixa da janela móvel (até 24h atualizado; 24–36h envelhecendo; acima de 36h vencido). <strong>Endereço oficial atual: este GitHub Pages.</strong> O Space/link antigo é snapshot de 14/12/2026 — não use como fonte atual.</p>
     <div class="legend" id="legend" aria-label="Filtrar por status"></div>
   </div>
 
@@ -257,14 +257,14 @@ html[data-hatch-size="small"] .widget .wlabel,html[data-hatch-size="watch"] .wid
           <li><time>1</time><div>Android real: teste aprovado pelo chefe em 15/12/2026 — tocar numa IA rola até o painel e os balões foram lidos no aparelho dele (concluído)</div></li>
           <li><time>2</time><div>Tia e Ann: registrar o limite atual na planilha oficial (Tia cobrada pela central em 15/12; Ann fora do registro da central)</div></li>
           <li><time>3</time><div>Limites com janela móvel de 36h e selo de sincronização (alerta se passar de 30 min)</div></li>
-          <li><time>4</time><div>Cargos definitivos das executoras: a Nya define depois dos relatórios de cada IA</div></li>
+          <li><time>4</time><div>Cargos iniciais definidos pelo Jarvis em 15/12/2026 a partir dos resumos; Ann e Yaa provisórios até os resumos delas chegarem</div></li>
           <li><time>5</time><div>Fase 3 (tempo real): desligada, não autorizada</div></li>
         </ul>
       </section>
     </aside>
   </div>
 
-  <footer>Cadeia atual: Chefe → Ru / Jarvis (PC) · Nya orquestra · Tia revisa o sensível · Flora, Ann, Yaa, Hakuren, Last e Ria executam. Funções reais atuais das seis executoras estão no painel de cada IA; a especialidade definitiva ainda não foi definida — a Nya define depois dos relatórios de cada IA, sem cargo inventado. Endereço oficial: este GitHub Pages (correções de 15/12/2026: toque mobile com rolagem, janela móvel 24–36h, selo de sincronização, post-its reais). O Space/link antigo é snapshot de 14/12/2026. Teste no Android real do chefe: aprovado em 15/12/2026 — ele abriu este endereço no celular, tocou numa IA e a página rolou até o painel, com os balões legíveis.</footer>
+  <footer>Cadeia atual: Chefe → Jarvis coordena · Ru coordena projetos e operações · Nya orquestra e revisa · Tia produção, arquivo e continuidade · Flora mantém o Escritório Virtual e a mídia · Hakuren registros, revisão e documentação · Last projetos criativos e registros · Ria operações e controle interno · Ann e Yaa executoras provisórias. Os cargos iniciais (Jarvis, 15/12/2026, a partir dos resumos) estão no painel de cada IA; Ann e Yaa seguem provisórios até os resumos delas chegarem. Endereço oficial: este GitHub Pages (correções de 15/12/2026: toque mobile com rolagem, janela móvel 24–36h, selo de sincronização, post-its reais). O Space/link antigo é snapshot de 14/12/2026. Teste no Android real do chefe: aprovado em 15/12/2026 — ele abriu este endereço no celular, tocou numa IA e a página rolou até o painel, com os balões legíveis.</footer>
 </div>
 
 <section class="widget" id="widget" aria-label="Resumo do escritório"></section>
@@ -279,34 +279,34 @@ var STATUS = {
 /* Sprites simplificados a partir dos designs aprovados (equipe-ias-fiel-v3).
    hair/skin/clothes/accent + traços: cat, glasses, horns, elf, bow, suit, maid, wings, dragon */
 var IAS = [
- {id:"ru", nome:"Ru", cargo:"Arquiteta da ponte", status:"trabalhando", x:17, y:24, desk:[17,13],
+ {id:"ru", nome:"Ru", cargo:"Coordenadora de Projetos e Operações", status:"trabalhando", x:17, y:24, desk:[17,13],
   hair:"#f2e7c9", skin:"#ffe3c2", clothes:"#5b4a8a", accent:"#ffc857", trait:"long",
   tarefa:"Desenhando a ponte entre as IAs", prog:68, ultima:"agora (exemplo)", livre:43, reset:"2026-12-19T09:12", atualizado:"2026-12-14T09:12"},
- {id:"jarvis", nome:"Jarvis", cargo:"Mordomo-chefe do PC", status:"trabalhando", x:38, y:24, desk:[38,13],
+ {id:"jarvis", nome:"Jarvis", cargo:"Mordomo-chefe e coordenador", status:"trabalhando", x:38, y:24, desk:[38,13],
   hair:"#3a3f4a", skin:"#ffd9b0", clothes:"#23263a", accent:"#f2f0e6", trait:"suit",
   tarefa:"Comandando o PC com a Ru", prog:55, ultima:"agora (exemplo)", livre:80, reset:"2026-12-20T01:58", atualizado:"2026-12-14T09:28"},
- {id:"nya", nome:"Nya", cargo:"Orquestradora", status:"trabalhando", x:58, y:24, desk:[58,13],
+ {id:"nya", nome:"Nya", cargo:"Orquestradora e revisora-chefe", status:"trabalhando", x:58, y:24, desk:[58,13],
   hair:"#c14e24", skin:"#ffe3c2", clothes:"#7b1e3b", accent:"#ffc857", trait:"cat",
   tarefa:"Distribuindo e revisando tarefas", prog:74, ultima:"agora (exemplo)", livre:12, reset:"2026-12-17T15:56", atualizado:"2026-12-14T09:57"},
- {id:"tia", nome:"Tia", cargo:"Núcleo de confiança", status:"aguardando", x:77, y:24, desk:[80,13], inMeeting:true,
+ {id:"tia", nome:"Tia", cargo:"Especialista de Produção, Arquivo e Continuidade", status:"aguardando", x:77, y:24, desk:[80,13], inMeeting:true,
   hair:"#ffe9a8", skin:"#fff0d6", clothes:"#f2f0e6", accent:"#57b8ff", trait:"wings",
   tarefa:"Aguardando revisão sensível", prog:30, ultima:"há 6 min (exemplo)", livre:73, reset:"2026-12-19T10:52", atualizado:"2026-12-13T09:28"},
- {id:"flora", nome:"Flora", cargo:"Executora da central", status:"trabalhando", x:16, y:60, desk:[16,49],
+ {id:"flora", nome:"Flora", cargo:"Mantenedora técnica do Escritório Virtual e de mídia", status:"trabalhando", x:16, y:60, desk:[16,49],
   hair:"#e8ecf5", skin:"#fff0e0", clothes:"#f7f7f2", accent:"#1d2a5e", trait:"bow",
   tarefa:"Executando tarefa delegada", prog:47, ultima:"agora (exemplo)", livre:75, reset:"2026-12-20T01:11", atualizado:"2026-12-14T19:22"},
- {id:"ann", nome:"Ann", cargo:"Executora", status:"concluido", x:38, y:60, desk:[38,49],
+ {id:"ann", nome:"Ann", cargo:"Executora (provisório)", status:"concluido", x:38, y:60, desk:[38,49],
   hair:"#6b4a2f", skin:"#ffe3c2", clothes:"#1d2a5e", accent:"#f7f7f2", trait:"maid",
   tarefa:"Tarefa entregue ✓", prog:100, ultima:"há 4 min (exemplo)", livre:75, reset:"2026-12-20T01:42", atualizado:"2026-12-13T09:47"},
- {id:"yaa", nome:"Yaa", cargo:"Executora", status:"trabalhando", x:58, y:60, desk:[58,49],
+ {id:"yaa", nome:"Yaa", cargo:"Executora (provisório)", status:"trabalhando", x:58, y:60, desk:[58,49],
   hair:"#f5f5f5", skin:"#9a6a45", clothes:"#7a4a2f", accent:"#3ddc84", trait:"elf",
   tarefa:"Executando tarefa delegada", prog:39, ultima:"agora (exemplo)", livre:99, reset:"2026-12-20T06:26", atualizado:"2026-12-14T08:09"},
- {id:"hakuren", nome:"Hakuren", cargo:"Executora", status:"bloqueada", x:16, y:88, desk:[16,77],
+ {id:"hakuren", nome:"Hakuren", cargo:"Professora-chefe de Registros, Revisão e Documentação", status:"bloqueada", x:16, y:88, desk:[16,77],
   hair:"#dfe9ff", skin:"#fff0e0", clothes:"#3a6ea8", accent:"#ffc857", trait:"dragon",
   tarefa:"Bloqueada: esperando acesso", prog:18, ultima:"há 12 min (exemplo)", livre:94, reset:"2026-12-20T06:38", atualizado:"2026-12-14T09:25"},
- {id:"last", nome:"Last", cargo:"Executora", status:"aguardando", x:38, y:88, desk:[38,77],
+ {id:"last", nome:"Last", cargo:"Assistente de Projetos Criativos e Registros", status:"aguardando", x:38, y:88, desk:[38,77],
   hair:"#4a3728", skin:"#ffe3c2", clothes:"#8c3a4a", accent:"#f2f0e6", trait:"long",
   tarefa:"Aguardando resposta da Nya", prog:22, ultima:"há 9 min (exemplo)", livre:99, reset:"2026-12-20T06:54", atualizado:"2026-12-14T09:01"},
- {id:"ria", nome:"Ria", cargo:"Executora", status:"ociosa", x:86, y:62, desk:[58,77],
+ {id:"ria", nome:"Ria", cargo:"Analista de Operações e Controle Interno", status:"ociosa", x:86, y:62, desk:[58,77],
   hair:"#b85c38", skin:"#ffe3c2", clothes:"#4a7a3a", accent:"#ffc857", trait:"elf",
   tarefa:"Pausa no café ☕", prog:0, ultima:"há 15 min (exemplo)", livre:99, reset:"2026-12-20T06:50", atualizado:"2026-12-14T08:21"}
 ];
@@ -378,7 +378,7 @@ var coffee=el("coffee","right:4%;top:40%"); coffee.innerHTML='<i class="steam"><
 var board=el("board","left:71%;bottom:4%;width:26%;height:15%");
 /* post-its com texto real: pendências reais do Escritório (não são tarefas de exemplo) */
 var POSTITS=[["#ffc857","Android: aprovado ✓"],["#ff9db0","Tia/Ann: registrar limite"],["#9fe8c0","Fase 3: desligada"],
- ["#a8cdf5","Limites: janela 36h"],["#ffc857","Feed = exemplo"],["#ff9db0","Cargos: Nya define"]];
+ ["#a8cdf5","Limites: janela 36h"],["#ffc857","Feed = exemplo"],["#ff9db0","Ann/Yaa: provisórios"]];
 var POS_POSTIT=[[4,6],[37,6],[70,6],[4,50],[37,50],[70,50]];
 POSTITS.forEach(function(post,i){
   var n=document.createElement("i");
@@ -410,20 +410,20 @@ var CURTA={ru:"ponte das IAs",jarvis:"PC com a Ru",nya:"distribui tarefas",tia:"
  flora:"tarefa delegada",ann:"tarefa entregue",yaa:"tarefa delegada",hakuren:"esperando acesso",
  last:"resposta da Nya",ria:"no café"};
 var CADEIA={ru:"Chefe → Ru",jarvis:"Chefe → Jarvis",nya:"Chefe → Nya",tia:"Chefe → Tia",flora:"Chefe → Nya → Flora",ann:"Chefe → Nya → Ann",yaa:"Chefe → Nya → Yaa",hakuren:"Chefe → Nya → Hakuren",last:"Chefe → Nya → Last",ria:"Chefe → Nya → Ria"};
-/* Função real atual de cada IA (o que ela de fato faz hoje). Especialidade
-   definitiva das executoras ainda não foi definida — a Nya define depois dos
-   relatórios de cada IA; nada aqui é cargo inventado. */
+/* Cargos iniciais de cada IA, definidos pelo Jarvis em 15/12/2026 a partir
+   dos resumos (tarefa 12be375e6c0e01622aa948193291e8a9 da central). Ann e
+   Yaa seguem provisórios até os resumos delas chegarem. */
 var FUNCAO={
- ru:"Arquiteta da ponte — desenha a ponte entre as IAs e delega pela central",
- jarvis:"Mordomo-chefe do PC — comanda o PC com a Ru e delega pela central",
- nya:"Orquestradora — distribui e revisa as tarefas das executoras e delega pela central",
- tia:"Núcleo de confiança — revisa o sensível",
- flora:"Executora da central — recebe e responde na central sem PC, registra o próprio limite e mantém este Escritório Virtual",
- ann:"Executora — executa tarefas delegadas pela Nya, na ordem da prioridade da planilha",
- yaa:"Executora — executa tarefas delegadas pela Nya; nesta semana é a 1ª prioridade da planilha",
- hakuren:"Executora — executa tarefas delegadas pela Nya, na ordem da prioridade da planilha",
- last:"Executora — executa tarefas delegadas pela Nya, na ordem da prioridade da planilha",
- ria:"Executora — executa tarefas delegadas pela Nya, na ordem da prioridade da planilha"
+ ru:"Coordenadora de Projetos e Operações — desenha a ponte entre as IAs e delega pela central",
+ jarvis:"Mordomo-chefe e coordenador — comanda o PC com a Ru e delega pela central",
+ nya:"Orquestradora e revisora-chefe — distribui e revisa as tarefas das executoras e delega pela central",
+ tia:"Especialista de Produção, Arquivo e Continuidade — revisa o sensível",
+ flora:"Mantenedora técnica do Escritório Virtual e de mídia — recebe e responde na central sem PC, registra o próprio limite e mantém este Escritório Virtual",
+ ann:"Executora (provisório até o resumo dela chegar) — executa tarefas delegadas pela Nya, na ordem da prioridade da planilha",
+ yaa:"Executora (provisório até o resumo dela chegar) — executa tarefas delegadas pela Nya; nesta semana é a 1ª prioridade da planilha",
+ hakuren:"Professora-chefe de Registros, Revisão e Documentação — executa tarefas delegadas pela Nya, na ordem da prioridade da planilha",
+ last:"Assistente de Projetos Criativos e Registros — executa tarefas delegadas pela Nya, na ordem da prioridade da planilha",
+ ria:"Analista de Operações e Controle Interno — executa tarefas delegadas pela Nya, na ordem da prioridade da planilha"
 };
 /* Bloqueio exato de registro de limite, conferido em 15/12/2026 */
 var BLOQUEIO_LIMITE={
@@ -558,7 +558,7 @@ function select(id, rolar){
   d.innerHTML='<div class="detail-head"><canvas></canvas><div><h2>'+ia.nome+'</h2><p>'+ia.cargo+'</p></div></div>'+
    '<p style="margin:12px 0 0"><span class="pill"><span class="dot" style="background:'+st.color+'"></span>'+st.icon+" "+st.label+' (exemplo)</span></p>'+
    '<dl class="rows">'+
-   '<div><dt>Cargo / função real atual</dt><dd>'+FUNCAO[ia.id]+'. Especialidade definitiva: ainda não definida (a Nya define depois dos relatórios de cada IA).</dd></div>'+
+   '<div><dt>Cargo / função real atual</dt><dd>'+FUNCAO[ia.id]+'. Cargo inicial definido pelo Jarvis em 15/12/2026 a partir dos resumos; Ann e Yaa seguem provisórios até os resumos delas chegarem.</dd></div>'+
    '<div><dt>Tarefa atual (exemplo)</dt><dd>'+ia.tarefa+'</dd></div>'+
    '<div><dt>Progresso (exemplo)</dt><dd>'+ia.prog+'%<div class="bar"><i style="width:'+ia.prog+'%"></i></div></dd></div>'+
    '<div><dt>Última atividade (exemplo)</dt><dd>'+ia.ultima+'</dd></div>'+
