@@ -46,6 +46,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .top a{color:var(--accent);font-weight:700}
 .fresh{display:inline-block;background:var(--wait);color:#2a2100;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
 #leituraInfo{color:var(--ink);font-weight:700}
+.aviso-exemplo{flex-basis:100%;background:var(--panel);border:1.5px solid var(--accent);border-radius:10px;
+  padding:9px 12px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.aviso-exemplo strong{color:var(--accent)}
+.hint-mobile{display:none;color:var(--mut);font-size:13px;margin:10px 2px 0}
+#detail{scroll-margin-top:12px}
+@media(max-width:900px){.hint-mobile{display:block}}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
 .legend button{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center}
 .legend button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
@@ -85,7 +91,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .table{position:absolute;background:#8a5a33;border:3px solid #5d3a1e;border-radius:50%}
 .mtable{position:absolute;background:#6b4a2f;border:3px solid #4a2f1a;border-radius:12px}
 .board{position:absolute;background:#f4f1e4;border:4px solid #8a5a33;border-radius:6px}
-.board i{position:absolute;width:20%;aspect-ratio:1;border-radius:2px;box-shadow:0 2px 2px rgb(0 0 0/.2)}
+.board i{position:absolute;width:26%;height:38%;border-radius:2px;box-shadow:0 2px 2px rgb(0 0 0/.2);
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;
+  font-size:9px;font-weight:800;color:#23263a;line-height:1.15;font-style:normal}
 .coffee{position:absolute;width:30px;height:36px;background:#39415c;border:3px solid #232a4a;border-radius:5px}
 .coffee:before{content:"☕";position:absolute;inset:2px 0 auto;text-align:center;font-size:15px}
 .steam{position:absolute;left:50%;top:-14px;width:5px;height:12px;border-radius:50%;background:rgb(255 255 255/.65);animation:steam 1.8s ease-in-out infinite}
@@ -128,15 +136,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .walk canvas{animation:bob .4s steps(2) infinite}
 @media(max-width:640px){
   .office{aspect-ratio:auto;height:600px}
-  .char{width:54px;margin-left:-27px}.char canvas{width:40px}
-  .bubble{max-width:78px;font-size:10px;padding:4px 6px}
+  .char{width:58px;margin-left:-29px;min-height:44px}.char canvas{width:40px}
+  .bubble{max-width:78px;font-size:11px;padding:5px 6px}
   .bubble .task{display:none}
-  .bubble .st{font-size:10px}
+  .bubble .st{font-size:10.5px}
   /* cargo em segunda linha sob o nome, cabendo entre as colunas sem cobrir o vizinho */
-  .char .nm{flex-direction:column;gap:0;padding:3px 7px;border-radius:10px;max-width:82px}
-  .char .cargo{display:block;font-size:8.5px;line-height:1.15;white-space:normal;text-align:center}
-  .zone span{font-size:9px;left:4px;padding:2px 5px}
+  .char .nm{flex-direction:column;gap:0;padding:3px 7px;border-radius:10px;max-width:86px;font-size:12px}
+  .char .cargo{display:block;font-size:9.5px;line-height:1.2;white-space:normal;text-align:center}
+  .zone span{font-size:10px;left:4px;padding:2px 5px}
   .desk{width:19%}
+  /* no celular o quadro é pequeno demais para texto legível: esconde o quadro */
+  .board,.z-quadro{display:none}
+  .scene-seal{white-space:normal;max-width:94%;line-height:1.3;font-size:11.5px}
+  .roster button,.legend button{min-height:44px;font-size:14px}
+  .card{padding:16px 14px}
+  .rows{font-size:15px}
+  .note{font-size:13px}
+  .feed li{font-size:14px}
 }
 /* widget view */
 .widget{display:none}
@@ -197,10 +213,10 @@ html[data-hatch-size="small"] .widget .big,html[data-hatch-size="watch"] .widget
   [data-id="nya"],[data-id="yaa"]{--x:56%}
   [data-id="tia"]{--x:82%}
   [data-id="ria"]{--x:84%}
-  .bubble{width:min(84px,19.5vw);max-width:none;padding:4px 5px;
-    font-size:clamp(9px,2.6vw,10.5px);line-height:1.2;
+  .bubble{width:min(88px,20.5vw);max-width:none;padding:5px 6px;
+    font-size:clamp(10.5px,3vw,12px);line-height:1.25;
     overflow-wrap:normal;word-break:normal;hyphens:none}
-  .bubble .st{font-size:clamp(8.5px,2.4vw,9.5px);letter-spacing:0;white-space:nowrap}
+  .bubble .st{font-size:clamp(10px,2.8vw,11px);letter-spacing:0;white-space:nowrap}
   .bubble .full{display:none}
   .bubble .short{display:inline}
   .bubble .task{display:none}
@@ -214,26 +230,28 @@ html[data-hatch-size="small"] .widget .wlabel,html[data-hatch-size="watch"] .wid
   <div class="top">
     <h1>Escritório Virtual das I.A.s</h1>
     <span class="badge" id="badgeLimites">limites da leitura de 14/12</span>
-    <p>% livre e reset reais, lidos ao vivo da planilha-espelho pública de limites (espelho da planilha compartilhada <a href="https://docs.google.com/spreadsheets/d/1L_7wYZcUim-8_aw1KUdlYOKOpLxwW22KSEZ7mQT0QJ4/edit" target="_blank" rel="noopener">"Limites Semanais das IAs"</a>) ao abrir a página e a cada 5 minutos. IA com "Atualizado hoje" = não aparece como "sem dado atualizado", com a data da última atualização, sem % nem reset. Tarefa, status, progresso, feed e última atividade continuam <strong>exemplo</strong> (Fase 3). <span id="leituraInfo">Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12.</span></p>
+    <p>% livre e reset reais, lidos ao vivo da planilha-espelho pública de limites (espelho resumido da planilha compartilhada da equipe) ao abrir a página e a cada 5 minutos. Registro com mais de 36 horas aparece como "sem dado atualizado", só com a data e a idade do último registro, sem % nem reset. <span id="leituraInfo">Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12.</span></p>
+    <p class="aviso-exemplo"><strong>Honestidade dos dados:</strong> só % livre, reset e última atualização são reais (planilha). Tarefa, status, progresso, feed, cadeia e última atividade são <strong>exemplos de demonstração — não são tempo real</strong>. Tempo real é a Fase 3, que não está ativa. A idade de cada registro aparece no painel da IA.</p>
     <div class="legend" id="legend" aria-label="Filtrar por status"></div>
   </div>
 
   <div class="layout">
     <div>
       <div class="office" id="office" aria-label="Escritório virtual das 10 I.A.s"></div>
+      <p class="hint-mobile">No celular: toque numa IA na cena ou na lista abaixo para rolar até o painel dela.</p>
       <div class="roster" id="roster" aria-label="Selecionar IA"></div>
     </div>
 
     <aside class="side">
       <section class="card" id="detail" aria-live="polite"></section>
       <section class="card">
-        <h2>Feed de eventos <span style="color:var(--mut);font-size:12px">(exemplo)</span></h2>
+        <h2>Feed de eventos <span style="color:var(--mut);font-size:12px">(exemplo — não é tempo real)</span></h2>
         <ul class="feed" id="feed"></ul>
       </section>
     </aside>
   </div>
 
-  <footer>Cadeia provisória: Chefe → Ru / Jarvis (PC) · Nya orquestra · Tia revisa o sensível · Flora, Ann, Yaa, Hakuren, Last e Ria executam. Cargos definitivos: a Nya define depois dos relatórios de cada IA.</footer>
+  <footer>Cadeia provisória: Chefe → Ru / Jarvis (PC) · Nya orquestra · Tia revisa o sensível · Flora, Ann, Yaa, Hakuren, Last e Ria executam. Cargos das seis executoras: provisórios — os cargos definitivos ainda não foram definidos; a Nya define depois dos relatórios de cada IA. Teste no Android real do chefe: pendente.</footer>
 </div>
 
 <section class="widget" id="widget" aria-label="Resumo do escritório"></section>
@@ -260,22 +278,22 @@ var IAS = [
  {id:"tia", nome:"Tia", cargo:"Núcleo de confiança", status:"aguardando", x:77, y:24, desk:[80,13], inMeeting:true,
   hair:"#ffe9a8", skin:"#fff0d6", clothes:"#f2f0e6", accent:"#57b8ff", trait:"wings",
   tarefa:"Aguardando revisão sensível", prog:30, ultima:"há 6 min (exemplo)", livre:73, reset:"2026-12-19T10:52", atualizado:"2026-12-13T09:28"},
- {id:"flora", nome:"Flora", cargo:"Executora", status:"trabalhando", x:16, y:60, desk:[16,49],
+ {id:"flora", nome:"Flora", cargo:"Executora da central", status:"trabalhando", x:16, y:60, desk:[16,49],
   hair:"#e8ecf5", skin:"#fff0e0", clothes:"#f7f7f2", accent:"#1d2a5e", trait:"bow",
   tarefa:"Executando tarefa delegada", prog:47, ultima:"agora (exemplo)", livre:75, reset:"2026-12-20T01:11", atualizado:"2026-12-14T19:22"},
- {id:"ann", nome:"Ann", cargo:"Executora", status:"concluido", x:38, y:60, desk:[38,49],
+ {id:"ann", nome:"Ann", cargo:"Executora (provisório)", status:"concluido", x:38, y:60, desk:[38,49],
   hair:"#6b4a2f", skin:"#ffe3c2", clothes:"#1d2a5e", accent:"#f7f7f2", trait:"maid",
   tarefa:"Tarefa entregue ✓", prog:100, ultima:"há 4 min (exemplo)", livre:75, reset:"2026-12-20T01:42", atualizado:"2026-12-13T09:47"},
- {id:"yaa", nome:"Yaa", cargo:"Executora", status:"trabalhando", x:58, y:60, desk:[58,49],
+ {id:"yaa", nome:"Yaa", cargo:"Executora (provisório)", status:"trabalhando", x:58, y:60, desk:[58,49],
   hair:"#f5f5f5", skin:"#9a6a45", clothes:"#7a4a2f", accent:"#3ddc84", trait:"elf",
   tarefa:"Executando tarefa delegada", prog:39, ultima:"agora (exemplo)", livre:99, reset:"2026-12-20T06:26", atualizado:"2026-12-14T08:09"},
- {id:"hakuren", nome:"Hakuren", cargo:"Executora", status:"bloqueada", x:16, y:88, desk:[16,77],
+ {id:"hakuren", nome:"Hakuren", cargo:"Executora (provisório)", status:"bloqueada", x:16, y:88, desk:[16,77],
   hair:"#dfe9ff", skin:"#fff0e0", clothes:"#3a6ea8", accent:"#ffc857", trait:"dragon",
   tarefa:"Bloqueada: esperando acesso", prog:18, ultima:"há 12 min (exemplo)", livre:94, reset:"2026-12-20T06:38", atualizado:"2026-12-14T09:25"},
- {id:"last", nome:"Last", cargo:"Executora", status:"aguardando", x:38, y:88, desk:[38,77],
+ {id:"last", nome:"Last", cargo:"Executora (provisório)", status:"aguardando", x:38, y:88, desk:[38,77],
   hair:"#4a3728", skin:"#ffe3c2", clothes:"#8c3a4a", accent:"#f2f0e6", trait:"long",
   tarefa:"Aguardando resposta da Nya", prog:22, ultima:"há 9 min (exemplo)", livre:99, reset:"2026-12-20T06:54", atualizado:"2026-12-14T09:01"},
- {id:"ria", nome:"Ria", cargo:"Executora", status:"ociosa", x:86, y:62, desk:[58,77],
+ {id:"ria", nome:"Ria", cargo:"Executora (provisório)", status:"ociosa", x:86, y:62, desk:[58,77],
   hair:"#b85c38", skin:"#ffe3c2", clothes:"#4a7a3a", accent:"#ffc857", trait:"elf",
   tarefa:"Pausa no café ☕", prog:0, ultima:"há 15 min (exemplo)", livre:99, reset:"2026-12-20T06:50", atualizado:"2026-12-14T08:21"}
 ];
@@ -345,11 +363,17 @@ el("sofa","left:70%;top:52%;width:26%;height:9%");
 el("table","left:78%;top:44%;width:11%;height:8%");
 var coffee=el("coffee","right:4%;top:40%"); coffee.innerHTML='<i class="steam"></i>';
 var board=el("board","left:71%;bottom:4%;width:26%;height:15%");
-["#ffc857","#ff9db0","#9fe8c0","#a8cdf5","#ffc857","#ff9db0"].forEach(function(col,i){
-  var n=document.createElement("i");n.style.cssText="background:"+col+";left:"+(6+i*15)+"%;top:"+(i%2?46:14)+"%";board.appendChild(n);
+/* post-its com texto real: pendências reais do Escritório (não são tarefas de exemplo) */
+var POSTITS=[["#ffc857","Android: testar"],["#ff9db0","Tia/Ann: registrar limite"],["#9fe8c0","Fase 3: desligada"],
+ ["#a8cdf5","Limites: planilha"],["#ffc857","Feed = exemplo"],["#ff9db0","Publicar: chefe aprova"]];
+var POS_POSTIT=[[4,6],[37,6],[70,6],[4,50],[37,50],[70,50]];
+POSTITS.forEach(function(post,i){
+  var n=document.createElement("i");
+  n.style.cssText="background:"+post[0]+";left:"+POS_POSTIT[i][0]+"%;top:"+POS_POSTIT[i][1]+"%";
+  n.textContent=post[1]; board.appendChild(n);
 });
-var boardSeal=document.createElement("span");boardSeal.className="board-seal";boardSeal.textContent="exemplo";board.appendChild(boardSeal);
-var sceneSeal=el("scene-seal");sceneSeal.textContent="limites de 14/12 · status/tarefa exemplo";
+var boardSeal=document.createElement("span");boardSeal.className="board-seal";boardSeal.textContent="pendências reais";board.appendChild(boardSeal);
+var sceneSeal=el("scene-seal");sceneSeal.textContent="limites de 14/12 · tarefa/status/feed exemplo";
 el("plant","left:1.5%;bottom:2%"); el("plant","right:1.5%;top:2%"); el("plant","left:62%;top:38%");
 
 IAS.forEach(function(ia){
@@ -378,13 +402,13 @@ IAS.forEach(function(ia){
   var b=document.createElement("button");
   b.className="char"+(ia.status==="trabalhando"?" typing":ia.id==="ria"?" walk":" idle-sway");
   b.dataset.id=ia.id; b.style.top="calc("+ia.y+"% - 58px)";
-  b.setAttribute("aria-label",ia.nome+", "+ia.cargo+", "+STATUS[ia.status].label+": "+ia.tarefa);
+  b.setAttribute("aria-label",ia.nome+", "+ia.cargo+", "+STATUS[ia.status].label+": "+ia.tarefa+" (status e tarefa de exemplo)");
   var st=STATUS[ia.status];
   b.innerHTML='<span class="bubble"><span class="st" style="color:'+st.dark+'">'+st.icon+' <span class="full">'+st.label+'</span><span class="short">'+st.short+'</span></span><span class="task">'+ia.tarefa+'</span><span class="curta">'+CURTA[ia.id]+'</span></span>'+
     '<span class="nm"><span class="nmrow"><span class="dot" style="background:'+st.color+'"></span>'+ia.nome+'</span>'+
     '<span class="cargo">'+ia.cargo+'</span></span><canvas></canvas>';
   drawSprite(b.querySelector("canvas"),ia);
-  b.addEventListener("click",function(){select(ia.id);});
+  b.addEventListener("click",function(){select(ia.id,true);});
   office.appendChild(b); charEls[ia.id]=b;
 });
 
@@ -405,19 +429,21 @@ var roster=document.getElementById("roster"), rosterBtns={};
 IAS.forEach(function(ia){
   var b=document.createElement("button"); b.setAttribute("aria-pressed","false");
   b.innerHTML='<span class="dot" style="background:'+STATUS[ia.status].color+'"></span>'+ia.nome;
-  b.addEventListener("click",function(){select(ia.id);});
+  b.addEventListener("click",function(){select(ia.id,true);});
   roster.appendChild(b); rosterBtns[ia.id]=b;
 });
 
 /* Limites ao vivo da planilha-espelho pública (colunas: IA, % livre, Reset,
    Última atualização, Atualizado hoje), lidos ao abrir e a cada 5 minutos.
-   IA com "Atualizado hoje" = não: só "sem dado atualizado" + data da última
-   atualização, sem % nem reset. Se a leitura ao vivo falhar, volta o snapshot
+   Validade por janela móvel de 36 h desde a última atualização (sem corte
+   de calendário): registro mais velho que isso vira "sem dado atualizado",
+   só com data e idade, sem % nem reset. Se a leitura ao vivo falhar, volta o snapshot
    embutido da leitura de 14/12/2026 às 18:23 (registro da Flora das 19:22). */
 var LEITURA="2026-12-14";
 var URL_LIMITES="https://docs.google.com/spreadsheets/d/1dLAbCzjOIbIJS0BeR0hSwCGdXD63Wdvdcd4zN3adV4w/gviz/tq?tqx=out:json&sheet=Limites";
 var estadoLimites="lendo"; /* lendo | ao vivo | reserva */
 var ultimaLeituraAoVivo=null;
+var sincronizadoEm=null; /* carimbo de sincronização do espelho (coluna F) */
 IAS.forEach(function(ia){ ia.hoje=!!ia.atualizado && ia.atualizado.slice(0,10)===LEITURA; });
 var SNAPSHOT={};
 IAS.forEach(function(ia){ SNAPSHOT[ia.id]={livre:ia.livre,reset:ia.reset,atualizado:ia.atualizado,hoje:ia.hoje}; });
@@ -438,30 +464,47 @@ function fmtLeitura(dt){
   return pad2(dt.getDate())+"/"+pad2(dt.getMonth()+1)+"/"+dt.getFullYear()+
     " às "+pad2(dt.getHours())+":"+pad2(dt.getMinutes())+":"+pad2(dt.getSeconds());
 }
+/* idade do dado: quanto tempo faz desde a data/hora informada */
+function idadeDe(quando){
+  if(!quando)return "";
+  var dt=(quando instanceof Date)?quando:new Date(quando);
+  if(isNaN(dt.getTime()))return "";
+  var min=Math.floor((Date.now()-dt.getTime())/60000);
+  if(min<1)return "agora";
+  if(min<60)return "há "+min+" min";
+  var h=Math.floor(min/60), m=min%60;
+  if(h<24)return "há "+h+" h"+(m?" "+m+" min":"");
+  var d=Math.floor(h/24), rh=h%24;
+  return "há "+d+(d===1?" dia":" dias")+(rh?" e "+rh+" h":"");
+}
+var JANELA_VALIDADE_MS=36*60*60*1000; /* janela móvel de 36 h, sem corte de calendário */
 function limiteValido(ia){
-  return ia.hoje===true && ia.livre!=null && !!ia.reset && new Date(ia.reset)>new Date();
+  if(ia.livre==null || !ia.reset || !ia.atualizado) return false;
+  var idade=Date.now()-new Date(ia.atualizado).getTime();
+  return idade>=0 && idade<=JANELA_VALIDADE_MS && new Date(ia.reset)>new Date();
 }
 function atualizarFonteUI(){
   var badge=document.getElementById("badgeLimites");
   var info=document.getElementById("leituraInfo");
   if(estadoLimites==="ao vivo"){
-    badge.textContent="limites ao vivo";
-    info.textContent="Última leitura ao vivo: "+fmtLeitura(ultimaLeituraAoVivo)+". Relê a cada 5 minutos.";
-    sceneSeal.textContent="limites ao vivo · status/tarefa exemplo";
+    var sincAtrasada = sincronizadoEm && (Date.now()-sincronizadoEm.getTime()>30*60*1000);
+    badge.textContent = sincAtrasada ? "limites ao vivo (sincronização atrasada)" : "limites ao vivo";
+    info.textContent="Última leitura ao vivo: "+fmtLeitura(ultimaLeituraAoVivo)+" ("+idadeDe(ultimaLeituraAoVivo)+"). Relê a cada 5 minutos."+(sincronizadoEm?" Espelho sincronizado às "+fmtLeitura(sincronizadoEm)+" ("+idadeDe(sincronizadoEm)+").":"")+" A idade de cada registro aparece no painel da IA.";
+    sceneSeal.textContent=(sincAtrasada?"limites ao vivo (sincronização atrasada)":"limites ao vivo")+" · tarefa/status/feed exemplo";
   }else{
-    badge.textContent="limites da leitura de 14/12";
-    sceneSeal.textContent="limites de 14/12 · status/tarefa exemplo";
+    badge.textContent="limites da leitura de 14/12 (reserva)";
+    sceneSeal.textContent="limites de 14/12 · tarefa/status/feed exemplo";
     if(estadoLimites==="lendo"){
-      info.textContent="Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12.";
+      info.textContent="Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12/2026 às 18:23 ("+idadeDe("2026-12-14T18:23")+").";
     }else if(ultimaLeituraAoVivo){
-      info.textContent="Leitura ao vivo falhou agora; mostrando limites da leitura de 14/12. "+
-        "Última leitura ao vivo bem-sucedida: "+fmtLeitura(ultimaLeituraAoVivo)+". Tenta de novo em 5 minutos.";
+      info.textContent="Leitura ao vivo falhou agora; mostrando limites da leitura de 14/12/2026 às 18:23 ("+idadeDe("2026-12-14T18:23")+"). "+
+        "Última leitura ao vivo bem-sucedida: "+fmtLeitura(ultimaLeituraAoVivo)+" ("+idadeDe(ultimaLeituraAoVivo)+"). Tenta de novo em 5 minutos.";
     }else{
-      info.textContent="Leitura ao vivo indisponível agora; mostrando limites da leitura de 14/12. Tenta de novo em 5 minutos.";
+      info.textContent="Leitura ao vivo indisponível agora; mostrando limites da leitura de 14/12/2026 às 18:23 ("+idadeDe("2026-12-14T18:23")+"). Tenta de novo em 5 minutos.";
     }
   }
 }
-function select(id){
+function select(id, rolar){
   selected=id;
   var ia=IAS.filter(function(x){return x.id===id;})[0], st=STATUS[ia.status];
   IAS.forEach(function(x){
@@ -470,24 +513,30 @@ function select(id){
   });
   var d=document.getElementById("detail");
   d.innerHTML='<div class="detail-head"><canvas></canvas><div><h2>'+ia.nome+'</h2><p>'+ia.cargo+'</p></div></div>'+
-   '<p style="margin:12px 0 0"><span class="pill"><span class="dot" style="background:'+st.color+'"></span>'+st.icon+" "+st.label+'</span></p>'+
+   '<p style="margin:12px 0 0"><span class="pill"><span class="dot" style="background:'+st.color+'"></span>'+st.icon+" "+st.label+' (exemplo)</span></p>'+
    '<dl class="rows">'+
+   '<div><dt>Cargo</dt><dd>'+ia.cargo+' — cargo provisório; os cargos definitivos ainda não foram definidos (a Nya define depois dos relatórios de cada IA).</dd></div>'+
    '<div><dt>Tarefa atual (exemplo)</dt><dd>'+ia.tarefa+'</dd></div>'+
    '<div><dt>Progresso (exemplo)</dt><dd>'+ia.prog+'%<div class="bar"><i style="width:'+ia.prog+'%"></i></div></dd></div>'+
    '<div><dt>Última atividade (exemplo)</dt><dd>'+ia.ultima+'</dd></div>'+
    (limiteValido(ia)
      ? '<div><dt>Limite livre (planilha)</dt><dd>'+ia.livre+'% livre<div class="bar"><i style="width:'+ia.livre+'%;background:var(--idle)"></i></div></dd></div>'+
        '<div><dt>Reset (planilha)</dt><dd>'+fmtData(ia.reset)+'</dd></div>'+
-       '<div><dt>Última atualização na planilha</dt><dd>'+fmtData(ia.atualizado)+'</dd></div>'
-     : '<div><dt>Limite livre (planilha)</dt><dd>sem dado atualizado</dd></div>'+
-       '<div><dt>Reset (planilha)</dt><dd>sem dado atualizado</dd></div>'+
-       (ia.atualizado?'<div><dt>Última atualização na planilha</dt><dd>'+fmtData(ia.atualizado)+'</dd></div>':''))+
+       '<div><dt>Última atualização na planilha</dt><dd>'+fmtData(ia.atualizado)+' ('+idadeDe(ia.atualizado)+')</dd></div>'
+     : '<div><dt>Limite livre (planilha)</dt><dd>sem dado atualizado (registro com mais de 36 h)</dd></div>'+
+       '<div><dt>Reset (planilha)</dt><dd>sem dado atualizado (registro com mais de 36 h)</dd></div>'+
+       (ia.atualizado?'<div><dt>Último registro na planilha</dt><dd>'+fmtData(ia.atualizado)+' ('+idadeDe(ia.atualizado)+') — o % e o reset desse registro antigo não são exibidos</dd></div>':''))+
    '<div><dt>Cadeia (exemplo)</dt><dd>'+CADEIA[ia.id]+'</dd></div></dl>'+
    '<p class="note">'+(estadoLimites==="ao vivo"
-     ? '% livre, reset e última atualização vêm da planilha-espelho pública, lidos ao vivo (última leitura: '+fmtLeitura(ultimaLeituraAoVivo)+'); IA com “Atualizado hoje” = não aparece como “sem dado atualizado”, só com a data da última atualização, sem % nem reset.'
-     : '% livre, reset e última atualização são da leitura de 14/12/2026 às 18:23, com o registro da Flora das 19:22'+(estadoLimites==="reserva"?' (reserva, porque a leitura ao vivo não respondeu)':' (reserva, enquanto a leitura ao vivo não chega)')+'; quem não registrou nesse dia aparece como “sem dado atualizado”, só com a data da última atualização, sem % nem reset.')
-   +' Tarefa, status, progresso, feed e última atividade seguem de exemplo (Fase 3).</p>';
+     ? '% livre, reset e última atualização vêm da planilha-espelho pública, lidos ao vivo (última leitura: '+fmtLeitura(ultimaLeituraAoVivo)+', '+idadeDe(ultimaLeituraAoVivo)+'); registro com mais de 36 horas aparece como “sem dado atualizado”, só com a data e a idade do último registro, sem % nem reset.'
+     : '% livre, reset e última atualização são da leitura de 14/12/2026 às 18:23 ('+idadeDe("2026-12-14T18:23")+'), com o registro da Flora das 19:22'+(estadoLimites==="reserva"?' (reserva, porque a leitura ao vivo não respondeu)':' (reserva, enquanto a leitura ao vivo não chega)')+'; registro com mais de 36 horas aparece como “sem dado atualizado”, só com a data e a idade do último registro, sem % nem reset.')
+   +' Tarefa, status, progresso, feed, cadeia e última atividade são exemplos de demonstração, não tempo real (Fase 3 não ativa).</p>';
   drawSprite(d.querySelector("canvas"),ia);
+  /* no celular, tocar numa IA rola a página até o painel dela */
+  if(rolar && window.matchMedia && window.matchMedia("(max-width:900px)").matches){
+    var reduzir=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function(){ d.scrollIntoView({behavior:reduzir?"auto":"smooth",block:"start"}); },60);
+  }
 }
 select(selected);
 
@@ -496,12 +545,12 @@ function renderWidget(){
   var counts={}; IAS.forEach(function(ia){counts[ia.status]=(counts[ia.status]||0)+1;});
   var w=document.getElementById("widget");
   var fonte=(estadoLimites==="ao vivo"&&ultimaLeituraAoVivo)
-    ? "ao vivo "+pad2(ultimaLeituraAoVivo.getHours())+":"+pad2(ultimaLeituraAoVivo.getMinutes())
-    : "limites de 14/12";
+    ? "ao vivo "+pad2(ultimaLeituraAoVivo.getHours())+":"+pad2(ultimaLeituraAoVivo.getMinutes())+" ("+idadeDe(ultimaLeituraAoVivo)+")"
+    : "limites de 14/12 ("+idadeDe("2026-12-14T18:23")+")";
   w.innerHTML='<div class="big">'+(counts.trabalhando||0)+' <span class="wlabel">trabalhando</span></div>'+
-   '<p style="margin:2px 0 0;color:var(--mut)">10 I.A.s · status exemplo · '+fonte+'</p>'+
+   '<p style="margin:2px 0 0;color:var(--mut)">10 I.A.s · status exemplo (não é tempo real) · '+fonte+'</p>'+
    '<ul class="wlist">'+IAS.map(function(ia){
-     return '<li><span class="dot" style="background:'+STATUS[ia.status].color+'"></span><strong>'+ia.nome+'</strong> '+(limiteValido(ia)?ia.livre+'% livre':'sem dado atualizado')+'</li>';
+     return '<li><span class="dot" style="background:'+STATUS[ia.status].color+'"></span><strong>'+ia.nome+'</strong> '+(limiteValido(ia)?ia.livre+'% livre':'sem dado atualizado (registro com mais de 36 h)')+'</li>';
    }).join("")+'</ul>';
 }
 renderWidget();
@@ -557,7 +606,17 @@ function aplicarLimitesAoVivo(table){
     return padrao;
   }
   var iNome=idx(["ia","nome"],0), iLivre=idx(["livre"],1), iReset=idx(["reset"],2),
-      iAtual=idx(["ultima atualizacao"],3), iHoje=idx(["atualizado hoje"],4);
+      iAtual=idx(["ultima atualizacao"],3), iHoje=idx(["atualizado hoje"],4),
+      iSinc=idx(["sincronizado"],-1);
+  sincronizadoEm=null;
+  if(iSinc>=0){
+    var linhasSinc=table.rows||[];
+    for(var ls=0;ls<linhasSinc.length;ls++){
+      var cs=(linhasSinc[ls]&&linhasSinc[ls].c)||[];
+      var isoSinc=parseDataCelula(cs[iSinc]);
+      if(isoSinc){ sincronizadoEm=new Date(isoSinc); break; }
+    }
+  }
   var porNome={};
   IAS.forEach(function(ia){ porNome[normalizar(ia.nome)]=ia; porNome[ia.id]=ia; });
   var vistos={}, casadas=0;
@@ -609,6 +668,8 @@ function lerLimitesAoVivo(){
 }
 lerLimitesAoVivo();
 setInterval(lerLimitesAoVivo,5*60*1000);
+/* atualiza a idade dos dados a cada minuto, sem rolar a página */
+setInterval(function(){ atualizarFonteUI(); select(selected); renderWidget(); },60*1000);
 document.getElementById("feed").innerHTML=FEED.map(function(f){
   return "<li><time>"+f[0]+"</time><div>"+f[1]+'<span class="chain">'+f[2]+"</span></div></li>";
 }).join("");
