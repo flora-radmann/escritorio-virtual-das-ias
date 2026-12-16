@@ -261,7 +261,7 @@ html[data-hatch-size="small"] .widget .wlabel,html[data-hatch-size="watch"] .wid
   <div class="top">
     <h1>Escritório Virtual das I.A.s</h1>
     <span class="badge" id="badgeLimites">limites da leitura de 14/12</span>
-    <p>% livre e reset reais, lidos ao vivo da planilha-espelho pública de limites (espelho resumido da planilha compartilhada da equipe) ao abrir a página e a cada 5 minutos. Validade por janela móvel: até 24h atualizado, 24–36h envelhecendo, mais de 36h vencido ("sem dado atualizado", só data e idade, sem % nem reset) — não zera à meia-noite. Se a sincronização do espelho passar de 30 minutos, o selo degrada para alerta vermelho. <span id="leituraInfo">Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12.</span></p>
+    <p>% livre e reset reais, lidos ao vivo da planilha-espelho pública de limites (espelho resumido da planilha compartilhada da equipe) ao abrir a página e a cada 1 hora. Validade por janela móvel: até 24h atualizado, 24–36h envelhecendo, mais de 36h vencido ("sem dado atualizado", só data e idade, sem % nem reset) — não zera à meia-noite. Se a sincronização do espelho passar de 90 minutos, o selo degrada para alerta vermelho. <span id="leituraInfo">Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12.</span></p>
     <p class="aviso-exemplo"><strong>Honestidade dos dados:</strong> só % livre, reset, última atualização e os cargos iniciais são reais (% livre, reset e última atualização vêm da planilha; os cargos iniciais foram definidos pelo Jarvis em 15/12/2026 a partir dos resumos, com Ann e Yaa provisórios). Status, tarefa curta, progresso, última atividade e feed são <strong>reais, da Fase 3 ativa desde 15/12/2026</strong>: cada IA registra o próprio estado na planilha oficial privada e a página lê o espelho público, sincronizado a cada 5 minutos — “quase tempo real”, com defasagem de até ~7 minutos. IA sem registro válido aparece como “sem dado atualizado”, sem tarefa nem progresso inventados. A idade de cada registro aparece no painel da IA, com a faixa da janela móvel (até 24h atualizado; 24–36h envelhecendo; acima de 36h vencido). <strong>Endereço oficial atual: este GitHub Pages.</strong> O Space/link antigo é snapshot de 14/12/2026 — não use como fonte atual.</p>
     <div class="legend" id="legend" aria-label="Filtrar por status"></div>
   </div>
@@ -284,7 +284,7 @@ html[data-hatch-size="small"] .widget .wlabel,html[data-hatch-size="watch"] .wid
         <ul class="feed">
           <li><time>1</time><div>Android real: teste aprovado pelo chefe em 15/12/2026 — tocar numa IA rola até o painel e os balões foram lidos no aparelho dele (concluído)</div></li>
           <li><time>2</time><div>Tia e Ann: registrar o limite atual na planilha oficial (Tia cobrada pela central em 15/12; Ann fora do registro da central)</div></li>
-          <li><time>3</time><div>Limites com janela móvel de 36h e selo de sincronização (alerta se passar de 30 min)</div></li>
+          <li><time>3</time><div>Limites com janela móvel de 36h e selo de sincronização (alerta se passar de 90 min)</div></li>
           <li><time>4</time><div>Cargos iniciais definidos pelo Jarvis em 15/12/2026 a partir dos resumos; Ann e Yaa provisórios até os resumos delas chegarem</div></li>
           <li><time>5</time><div>Fase 3 (tempo real): desligada, não autorizada</div></li>
         </ul>
@@ -507,7 +507,7 @@ IAS.forEach(function(ia){
 });
 
 /* Limites ao vivo da planilha-espelho pública (colunas: IA, % livre, Reset,
-   Última atualização, Atualizado hoje), lidos ao abrir e a cada 5 minutos.
+   Última atualização, Atualizado hoje), lidos ao abrir e a cada 1 hora.
    Validade por janela móvel de 36 h desde a última atualização (sem corte
    de calendário): registro mais velho que isso vira "sem dado atualizado",
    só com data e idade, sem % nem reset. Se a leitura ao vivo falhar, volta o snapshot
@@ -567,11 +567,11 @@ function atualizarFonteUI(){
   var badge=document.getElementById("badgeLimites");
   var info=document.getElementById("leituraInfo");
   if(estadoLimites==="ao vivo"){
-    var sincAtrasada = sincronizadoEm && (Date.now()-sincronizadoEm.getTime()>30*60*1000);
+    var sincAtrasada = sincronizadoEm && (Date.now()-sincronizadoEm.getTime()>90*60*1000);
     badge.classList.toggle("warn",!!sincAtrasada);
     sceneSeal.classList.toggle("warn",!!sincAtrasada);
     badge.textContent = sincAtrasada ? "limites ao vivo — sincronização atrasada ("+idadeDe(sincronizadoEm)+")" : "limites ao vivo";
-    info.textContent="Última leitura ao vivo: "+fmtLeitura(ultimaLeituraAoVivo)+" ("+idadeDe(ultimaLeituraAoVivo)+"). Relê a cada 5 minutos."+(sincronizadoEm?" Espelho sincronizado às "+fmtLeitura(sincronizadoEm)+" ("+idadeDe(sincronizadoEm)+").":"")+" A idade de cada registro aparece no painel da IA.";
+    info.textContent="Última leitura ao vivo: "+fmtLeitura(ultimaLeituraAoVivo)+" ("+idadeDe(ultimaLeituraAoVivo)+"). Relê a cada 1 hora."+(sincronizadoEm?" Espelho sincronizado às "+fmtLeitura(sincronizadoEm)+" ("+idadeDe(sincronizadoEm)+").":"")+" A idade de cada registro aparece no painel da IA.";
     sceneSeal.textContent=(sincAtrasada?"limites ao vivo (sincronização atrasada)":"limites ao vivo")+" · status/feed da Fase 3";
   }else{
     badge.classList.add("warn"); sceneSeal.classList.add("warn");
@@ -581,9 +581,9 @@ function atualizarFonteUI(){
       info.textContent="Lendo os limites ao vivo agora; até lá, valem os limites da leitura de 14/12/2026 às 18:23 ("+idadeDe("2026-12-14T18:23")+").";
     }else if(ultimaLeituraAoVivo){
       info.textContent="Leitura ao vivo falhou agora; mostrando limites da leitura de 14/12/2026 às 18:23 ("+idadeDe("2026-12-14T18:23")+"). "+
-        "Última leitura ao vivo bem-sucedida: "+fmtLeitura(ultimaLeituraAoVivo)+" ("+idadeDe(ultimaLeituraAoVivo)+"). Tenta de novo em 5 minutos.";
+        "Última leitura ao vivo bem-sucedida: "+fmtLeitura(ultimaLeituraAoVivo)+" ("+idadeDe(ultimaLeituraAoVivo)+"). Tenta de novo em 1 hora.";
     }else{
-      info.textContent="Leitura ao vivo indisponível agora; mostrando limites da leitura de 14/12/2026 às 18:23 ("+idadeDe("2026-12-14T18:23")+"). Tenta de novo em 5 minutos.";
+      info.textContent="Leitura ao vivo indisponível agora; mostrando limites da leitura de 14/12/2026 às 18:23 ("+idadeDe("2026-12-14T18:23")+"). Tenta de novo em 1 hora.";
     }
   }
 }
@@ -755,7 +755,7 @@ function lerLimitesAoVivo(){
     });
 }
 lerLimitesAoVivo();
-setInterval(lerLimitesAoVivo,5*60*1000);
+setInterval(lerLimitesAoVivo,60*60*1000);
 /* atualiza a idade dos dados a cada minuto, sem rolar a página */
 setInterval(function(){ atualizarFonteUI(); select(selected); renderWidget(); },60*1000);
 /* ---- Fase 3: status e feed reais do espelho (abas Status e Feed) ---- */
