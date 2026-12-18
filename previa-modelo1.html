@@ -7,50 +7,14 @@
 <link rel="icon" href="data:,"/>
 <title>Escritório Virtual das IAs</title>
 <style>
-:root{--bg:#141a3d;--panel:#1b2350;--panel2:#232c63;--ink:#f6efdd;--mut:#b9c0dd;--line:#39468c}
-@media (prefers-color-scheme:light){:root{--bg:#e9dfc9;--panel:#fffdf4;--panel2:#f4efdd;--ink:#1d2450;--mut:#5c637e;--line:#c9bfa4}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:1120px;margin:0 auto;padding:12px}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
-h1{font-size:20px;margin:4px 0}
-#sync{color:var(--mut);font-size:13px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
-canvas#sala{width:100%;height:auto;display:block;border:4px solid #2b2118;border-radius:6px;image-rendering:pixelated;background:#3a2c20;touch-action:manipulation;box-shadow:0 6px 24px rgba(10,14,44,.45)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-.card h2{font-size:16px;margin:0 0 2px}
-.card .cargo{color:var(--mut);font-size:13px;margin-bottom:10px}
-.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:14px}
-.card dt{color:var(--mut)} .card dd{margin:0;overflow-wrap:anywhere}
-.bar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-top:4px}
-.bar i{display:block;height:100%;background:#3ddc84}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.cols h3{margin:0 0 8px;font-size:15px}
-.cols ul{list-style:none;margin:0;padding:0;font-size:13px}
-.cols li{padding:6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.cols time{color:var(--mut);font-size:12px}
-.dica{color:var(--mut);font-size:13px;margin:6px 2px}
-@media (max-width:760px){.layout{grid-template-columns:1fr}.cols{grid-template-columns:1fr}h1{font-size:18px}}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#141a3d}
+body{display:flex;align-items:center;justify-content:center;height:100dvh}
+canvas#sala{display:block;image-rendering:pixelated;background:#3a2c20}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-<h1>🏢 Escritório Virtual das IAs</h1>
-<div id="sync">carregando dados do espelho…</div>
-</header>
-<div class="layout">
-<div>
-<canvas id="sala" width="960" height="600" aria-label="Sala do escritório virtual em grade, estilo Gather, com mesas, reunião, café e pausa"></canvas>
-<p class="dica">Etapa atual: só a sala, sem bonecos. Toque numa mesa para ver cargo, estado, tarefa e limite da IA.</p>
-</div>
-<aside class="card" id="painel" aria-live="polite"></aside>
-</div>
-<div class="cols">
-<section class="card"><h3>🔗 Feed da cadeia</h3><ul id="feed"><li>carregando…</li></ul></section>
-<section class="card"><h3>✉️ Delegações recentes</h3><ul id="deleg"><li>carregando…</li></ul></section>
-</div>
-</div>
+<canvas id="sala" width="960" height="600" aria-label="Sala do escritório virtual em tela inteira, grade estilo Gather, com mesas, reunião, café e pausa"></canvas>
 <script>
 'use strict';
 /* =====================================================================
@@ -63,7 +27,7 @@ canvas#sala{width:100%;height:auto;display:block;border:4px solid #2b2118;border
    - MESAS:   posição de cada IA (5+5 + chefe)
    Grade: 32x20 tiles de 30px = 960x600. Vista de cima, como o Gather.
    Bonecos entram numa etapa seguinte, andando nesta mesma grade.
-   Dados reais do espelho público (gviz): Limites, Status, Mensagens, Feed.
+   Etapa atual: sala em tela inteira, sem janelas/painel/feed visíveis.
    ===================================================================== */
 var ESP='1dLAbCzjOIbIJS0BeR0hSwCGdXD63Wdvdcd4zN3adV4w';
 var T=30,COLS=32,ROWS=20;
@@ -295,77 +259,20 @@ function desenhar(){
   ctx.strokeStyle='#16205c';ctx.lineWidth=4;ctx.strokeRect(2,2,956,596);
 }
 desenhar();
+function ajustarTela(){
+  /* tela inteira sem distorcer nem cortar: no celular em pé a sala gira,
+     para preencher a tela em vez de ficar pequena no meio */
+  var retrato=window.innerHeight>window.innerWidth;
+  var esc=retrato?Math.min(window.innerHeight/960,window.innerWidth/600)
+                 :Math.min(window.innerWidth/960,window.innerHeight/600);
+  cv.style.width=Math.floor(960*esc)+'px';
+  cv.style.height=Math.floor(600*esc)+'px';
+  cv.style.transform=retrato?'rotate(90deg)':'none';
+}
+window.addEventListener('resize',ajustarTela);
+window.addEventListener('orientationchange',ajustarTela);
+ajustarTela();
 
-/* ---- painel (dados reais do espelho) ---- */
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function mostrarPainel(nome){
-  selecionado=nome;
-  var p=pessoa(nome),d=dados[nome]||{},l=limites[nome]||{};
-  var prog=(d.progresso==null||d.progresso==='')?null:Number(d.progresso);
-  document.getElementById('painel').innerHTML=
-   '<h2>'+esc(p.nome)+'</h2><div class="cargo">'+esc(p.cargo)+'</div><dl>'+
-   '<dt>Estado</dt><dd>'+esc(d.status||'sem dado')+'</dd>'+
-   '<dt>Tarefa</dt><dd>'+esc(d.tarefa||'sem dado')+'</dd>'+
-   '<dt>Progresso</dt><dd>'+(prog==null||isNaN(prog)?'sem dado':prog+'%<div class="bar"><i style="width:'+Math.max(0,Math.min(100,prog))+'%"></i></div>')+'</dd>'+
-   '<dt>Última atividade</dt><dd>'+esc(d.ultima||'sem dado')+'</dd>'+
-   '<dt>Limite livre</dt><dd>'+esc(l.livre||'sem dado')+'</dd>'+
-   '<dt>Reset</dt><dd>'+esc(l.reset||'sem dado')+'</dd>'+
-   '<dt>Limite atualizado</dt><dd>'+esc(l.atualizado||'sem dado')+'</dd></dl>';
-  desenhar();
-}
-mostrarPainel('Flora');
-cv.addEventListener('click',function(ev){
-  var r=cv.getBoundingClientRect();
-  var x=(ev.clientX-r.left)*960/r.width,y=(ev.clientY-r.top)*600/r.height;
-  for(var i=0;i<MESAS.length;i++){
-    var m=MESAS[i];
-    if(x>=px(m.x)-4&&x<=px(m.x+2)+4&&y>=px(m.y)-20&&y<=px(m.y+1)+26){mostrarPainel(m.ia);return;}
-  }
-});
-function gviz(aba){
-  return fetch('https://docs.google.com/spreadsheets/d/'+ESP+'/gviz/tq?tqx=out:json&sheet='+aba)
-    .then(function(r){return r.text();})
-    .then(function(t){
-      var tab=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1)).table;
-      var cols=tab.cols.map(function(c){return c.label;});
-      return tab.rows.map(function(r){
-        var o={};
-        cols.forEach(function(c,i){var cel=r.c&&r.c[i];o[c]=cel?(cel.f!=null?cel.f:cel.v):null;});
-        return o;
-      });
-    });
-}
-function carregar(){
-  Promise.allSettled([gviz('Limites'),gviz('Status'),gviz('Mensagens'),gviz('Feed')]).then(function(rs){
-    var res=rs.map(function(r){return r.status==='fulfilled'?r.value:[];});
-    if(rs.every(function(r){return r.status==='rejected';}))throw new Error('espelho');
-    var syncs=[];
-    res[0].forEach(function(l){
-      limites[l['IA']]={livre:l['% livre'],reset:l['Reset'],atualizado:l['Última atualização']};
-      if(l['Sincronizado em'])syncs.push(l['Sincronizado em']);
-    });
-    res[1].forEach(function(s){
-      dados[s['IA']]={status:s['Status'],tarefa:s['Tarefa curta'],progresso:s['Progresso %'],ultima:s['Última atividade']};
-      if(s['Sincronizado em'])syncs.push(s['Sincronizado em']);
-    });
-    var deleg=res[2].filter(function(m){return pessoa(m['De'])&&pessoa(m['Para'])&&m['De']!==m['Para'];}).slice(-8).reverse();
-    document.getElementById('deleg').innerHTML=deleg.map(function(d){
-      return '<li><b>'+esc(d['De'])+' → '+esc(d['Para'])+'</b> '+esc(d['Assunto']||'')+
-        '<br><time>'+esc(d['Data/hora']||'')+(d['Estado']?' • '+esc(d['Estado']):'')+'</time></li>';
-    }).join('')||'<li>sem dado</li>';
-    document.getElementById('feed').innerHTML=res[3].slice(-8).reverse().map(function(f){
-      return '<li><b>'+esc(f['IA']||'')+'</b> '+esc(f['Evento curto']||'')+
-        (f['Cadeia']?'<br><time>'+esc(f['Cadeia'])+' • '+esc(f['Data/hora']||'')+'</time>':'')+'</li>';
-    }).join('')||'<li>sem dado</li>';
-    syncs.sort();
-    document.getElementById('sync').textContent='dados reais do espelho'+(syncs.length?' • sincronizado em '+syncs[syncs.length-1]:'');
-    mostrarPainel(selecionado||'Flora');
-  }).catch(function(){
-    document.getElementById('sync').textContent='não consegui ler o espelho agora — sala sem dado novo';
-  });
-}
-carregar();
-setInterval(carregar,60000);
 window.__sala={AREAS:AREAS,PAREDES:PAREDES,OBJETOS:OBJETOS,MESAS:MESAS,desenhar:desenhar};
 </script>
 </body>
