@@ -1275,5 +1275,28 @@ gviz('Mensagens').then(function(t){
 }).catch(function(){document.getElementById('feed-cadeia-nota').textContent='Sem dado agora: leitura das Mensagens espelhadas falhou.';});
 })();
 </script>
+
+<style id="correcao-integrada-v2">
+/* personagens integrados a cena: sem cartao, sem moldura, bordas fundidas na paisagem */
+.personagem-fiel{border:0!important;background:transparent!important;border-radius:0;box-shadow:none;width:8.2%;min-width:30px;max-width:76px;filter:drop-shadow(0 3px 3px rgba(11,30,58,.45))}
+.personagem-fiel img{border-radius:0;aspect-ratio:.82;object-fit:cover;object-position:top center;
+ -webkit-mask-image:radial-gradient(ellipse 72% 68% at 50% 42%,#000 58%,transparent 98%);
+ mask-image:radial-gradient(ellipse 72% 68% at 50% 42%,#000 58%,transparent 98%)}
+.personagem-fiel:after{content:"";position:absolute;left:18%;right:18%;bottom:-4%;height:10%;background:radial-gradient(ellipse,rgba(0,0,0,.35),transparent 70%);z-index:-1}
+.personagem-fiel .sem-ref{background:transparent;color:#0b1e3a;text-shadow:0 1px 0 #fff8}
+.personagem-fiel .digitando{right:6%;bottom:2%;opacity:.92}
+.cena-fiel img{image-rendering:auto}
+@media(max-width:640px){
+ .wrap{padding:6px!important;border-width:3px}
+ .top{padding:10px}.top h1{font-size:18px}.top p{font-size:13px}
+ .cena-fiel{border-width:3px;margin:6px 0}
+ .personagem-fiel{width:10.6%;min-width:26px}
+ .tag-cena{font-size:8.5px!important;padding:1px 2px!important;min-width:11.2%}
+ #balao-delegacao{font-size:8.5px;padding:2px 5px;max-width:42%}
+ .layout{grid-template-columns:1fr!important}
+ body{overflow-x:hidden}
+}
+</style>
+<!-- correcao-integrada-cena-celular-v2 -->
 </body>
 </html>
