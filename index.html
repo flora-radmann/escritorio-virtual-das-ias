@@ -16,7 +16,7 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:
 h1{font-size:20px;margin:4px 0}
 #sync{color:var(--mut);font-size:13px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
-canvas#sala{width:100%;height:auto;display:block;border:6px solid #16205c;outline:2px solid #c9a44c;border-radius:8px;image-rendering:pixelated;background:#8a5a33;touch-action:manipulation;box-shadow:0 6px 24px rgba(10,14,44,.45)}
+canvas#sala{width:100%;height:auto;display:block;border:6px solid #16205c;outline:2px solid #c9a44c;border-radius:8px;image-rendering:pixelated;background:#16205c;touch-action:manipulation;box-shadow:0 6px 24px rgba(10,14,44,.45)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
 .card h2{font-size:16px;margin:0 0 2px}
 .card .cargo{color:var(--mut);font-size:13px;margin-bottom:10px}
@@ -44,7 +44,7 @@ canvas#sala{width:100%;height:auto;display:block;border:6px solid #16205c;outlin
 </header>
 <div class="layout">
 <div>
-<canvas id="sala" width="640" height="480" aria-label="Sala pixel art do escritório com as dez IAs e o chefe"></canvas>
+<canvas id="sala" width="960" height="600" aria-label="Sala pixel art do escritório com as dez IAs e o chefe"></canvas>
 <div class="legenda">
 <span><b style="background:#3ddc84"></b>trabalhando</span>
 <span><b style="background:#ffc857"></b>aguardando</span>
@@ -237,118 +237,141 @@ function passo(dt){
   if(delegTimer<=0){if(ativos<2)iniciarDelegacao();delegTimer=6+Math.random()*4;}
 }
 
-/* ===== desenho ===== */
+/* ===== desenho 2.5D isométrico (inspirado na campeã Flora 1 Clássico) =====
+   Grade lógica igual (20x15); projeção inclinada estilo Habbo/Gather:
+   paredes visíveis, mesas com volume, bonecos em pé três-quartos no chão. */
 var cv=document.getElementById('sala'),ctx=cv.getContext('2d');
+function P(gx,gy,z){
+  var t=Math.max(0,Math.min(1,(gy-2)/13));
+  var esc=0.62+0.55*t;
+  return{x:480+(gx-10)*40*esc,y:150+Math.pow(t,1.22)*400-(z||0)*esc,esc:esc};
+}
+function gradeDe(a){return{gx:(a.x-16)/TILE,gy:(a.y-50)/TILE};}
 function ret(x,y,w,h,cor){ctx.fillStyle=cor;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
 function texto(t,x,y,cor,tam,alinhar){
   ctx.font='bold '+(tam||10)+'px system-ui,sans-serif';ctx.textAlign=alinhar||'center';
   ctx.fillStyle='rgba(10,12,24,.75)';ctx.fillText(t,x+1,y+1);
   ctx.fillStyle=cor;ctx.fillText(t,x,y);
 }
+function poli(pts,cor){ctx.fillStyle=cor;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+  for(var i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fill();}
+function losango(gx,gy,w,d,z,cor){poli([P(gx,gy,z),P(gx+w,gy,z),P(gx+w,gy+d,z),P(gx,gy+d,z)],cor);}
+/* caixa isométrica com volume: topo + faces frontais */
+function caixa(gx,gy,w,d,h,topo,esq,dir){
+  poli([P(gx,gy+d,h),P(gx+w,gy+d,h),P(gx+w,gy+d,0),P(gx,gy+d,0)],esq);
+  poli([P(gx+w,gy,h),P(gx+w,gy+d,h),P(gx+w,gy+d,0),P(gx+w,gy,0)],dir);
+  losango(gx,gy,w,d,h,topo);
+}
 function desenharSala(){
-  /* ===== inspiração Flora 1 Clássico: moldura azul-marinho, piso de madeira,
-     reunião com mesa oval e tapete vermelho, sofá, pausa e café ===== */
-  /* moldura azul-marinho com filete dourado */
-  ret(0,0,640,480,'#16205c');ret(4,4,632,472,'#c9a44c');ret(7,7,626,466,'#1d2a6e');
-  /* parede creme com lambril azul-marinho */
-  ret(10,10,620,54,'#f0e3c2');ret(10,52,620,12,'#24306e');ret(10,50,620,3,'#c9a44c');
-  /* janelas com cortina azul-marinho */
-  [36,168,300,432].forEach(function(x){
-    ret(x,14,84,36,'#7a5230');ret(x+4,18,76,28,'#a8dcf2');ret(x+4,18,76,9,'#d8f2fd');
-    ret(x+40,18,4,28,'#7a5230');ret(x+4,30,76,3,'#7a5230');
-    ret(x,14,10,36,'#24306e');ret(x+74,14,10,36,'#24306e');ret(x,14,84,6,'#1a2456');
-    ret(x+58,20,13,9,'#fff3b0');
+  ret(0,0,960,600,'#16205c');
+  /* paredes laterais e de fundo: perspectiva inclinada, não 2D de cima */
+  poli([{x:232,y:42},{x:232,y:150},{x:12,y:550},{x:12,y:118}],'#e3d0a8');
+  poli([{x:728,y:42},{x:948,y:118},{x:948,y:550},{x:728,y:150}],'#e3d0a8');
+  poli([{x:232,y:118},{x:12,y:492},{x:12,y:550},{x:232,y:150}],'#24306e');
+  poli([{x:728,y:118},{x:948,y:492},{x:948,y:550},{x:728,y:150}],'#24306e');
+  ret(232,42,496,108,'#f0e3c2');ret(232,124,496,26,'#24306e');ret(232,121,496,3,'#c9a44c');
+  /* janelas com cortina azul-marinho na parede de fundo */
+  [252,372,492].forEach(function(x){
+    ret(x,54,92,58,'#7a5230');ret(x+5,59,82,48,'#a8dcf2');ret(x+5,59,82,15,'#d8f2fd');
+    ret(x+44,59,4,48,'#7a5230');ret(x+5,81,82,3,'#7a5230');
+    ret(x,54,12,58,'#24306e');ret(x+80,54,12,58,'#24306e');ret(x,54,92,8,'#1a2456');
+    ret(x+62,64,15,10,'#fff3b0');
   });
   /* estante de livros à direita */
-  ret(536,12,88,42,'#6e4a2f');ret(540,16,80,34,'#54371f');
+  ret(612,50,104,66,'#6e4a2f');ret(617,55,94,56,'#54371f');
   var livros=['#c0392b','#2874a6','#229954','#b7950b','#7d3c98','#e67e22','#922b21','#148f77'];
-  for(var f=0;f<2;f++)for(var i=0;i<9;i++)ret(543+i*9,18+f*17,7,13,livros[(i+f*3)%8]);
-  texto('ESCRITÓRIO VIRTUAL',320,61,'#f6efdd',11);
-  /* piso de madeira quadriculado (tábuas alternadas com veios) */
-  for(var ty=2;ty<ROWS;ty++)for(var tx=0;tx<COLS;tx++){
-    var x=tx*TILE,y=ty*TILE,par=(tx+ty)%2;
-    ret(x,y,TILE,TILE,par?'#a06a38':'#96602f');
-    ret(x,y,TILE,2,par?'#b07c46':'#a56e3a');
-    ret(x,y+15,TILE,1,'rgba(90,52,20,.45)');
-    ret(x+((tx*7+ty*3)%20)+3,y+6,9,1,'rgba(90,52,20,.35)');
-    ret(x+((tx*5+ty*11)%18)+4,y+23,8,1,'rgba(90,52,20,.30)');
-    ret(x,y,1,TILE,'rgba(70,40,14,.5)');
+  for(var f=0;f<3;f++)for(var i=0;i<9;i++)ret(620+i*10,58+f*19,8,15,livros[(i+f*3)%8]);
+  texto('ESCRITÓRIO VIRTUAL',480,33,'#f6efdd',16);
+  /* quadros nas paredes laterais */
+  poli([{x:196,y:74},{x:158,y:96},{x:140,y:176},{x:182,y:140}],'#7a5230');
+  poli([{x:190,y:82},{x:164,y:99},{x:151,y:164},{x:180,y:136}],'#a8dcf2');
+  poli([{x:764,y:74},{x:802,y:96},{x:820,y:176},{x:778,y:140}],'#7a5230');
+  poli([{x:770,y:82},{x:796,y:99},{x:809,y:164},{x:780,y:136}],'#f2c9d8');
+  /* piso de madeira quadriculado inclinado */
+  for(var gy=2;gy<15;gy++)for(var gx=0;gx<20;gx++){
+    var par=(gx+gy)%2;
+    losango(gx,gy,1,1,0,par?'#a5713c':'#9a6533');
+    var a=P(gx+.15,gy+.55),b=P(gx+.85,gy+.55);
+    ctx.strokeStyle='rgba(90,52,20,.35)';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
   }
-  /* tapetes azul-marinho sob as fileiras de mesas */
-  ret(14,2.62*TILE,15.4*TILE,2.5*TILE,'rgba(29,42,110,.55)');
-  ret(14,7.62*TILE,15.4*TILE,2.5*TILE,'rgba(29,42,110,.55)');
-  ret(14,2.62*TILE,15.4*TILE,3,'rgba(201,164,76,.7)');ret(14,7.62*TILE,15.4*TILE,3,'rgba(201,164,76,.7)');
-  /* tapete vermelho da reunião com borda dourada */
-  ret(5*TILE-4,11*TILE-2,9*TILE+8,4*TILE,'#7d1f26');
-  ret(5*TILE+2,11*TILE+4,9*TILE-4,4*TILE-12,'#9c2731');
-  ret(5*TILE+8,11*TILE+10,9*TILE-16,4*TILE-24,'#a92f3a');
-  /* área do café sobre tapete azul-marinho */
-  ret(15*TILE-2,7*TILE-2,5*TILE+2,6*TILE,'#24306e');
-  ret(15*TILE+3,7*TILE+3,5*TILE-8,6*TILE-10,'#2b3a80');
-  /* balcão do café de madeira com cafeteira e xícaras */
-  ret(16*TILE,7*TILE,3*TILE,26,'#6e4a2f');ret(16*TILE,7*TILE,3*TILE,6,'#a87c50');
-  ret(16*TILE,7*TILE+20,3*TILE,3,'#54371f');
-  ret(17*TILE+4,7*TILE-16,24,18,'#22262f');ret(17*TILE+8,7*TILE-12,10,6,'#ff6b6b');
-  ret(16*TILE+8,7*TILE+9,10,8,'#f7f7f7');ret(18*TILE+12,7*TILE+9,10,8,'#f7f7f7');
-  texto('☕ CAFÉ',17.5*TILE,7*TILE+50,'#ffd9a0',10);
+  /* tapetes */
+  losango(.4,2.55,15.4,2.7,.4,'rgba(29,42,110,.5)');
+  losango(.4,7.55,15.4,2.7,.4,'rgba(29,42,110,.5)');
+  losango(14.8,6.8,5.2,6.2,.4,'#2b3a80');
+  losango(4.8,10.8,9.4,4,.4,'#7d1f26');
+  losango(5.1,11.05,8.8,3.5,.6,'#9c2731');
+  losango(5.45,11.3,8.1,3,.8,'#a92f3a');
+  var tc=P(17.5,8.35);texto('☕ CAFÉ',tc.x,tc.y,'#ffd9a0',13);
+  var tr=P(9.5,14.55);texto('REUNIÃO',tr.x,tr.y,'#ffd9d9',13);
+  /* moldura azul-marinho com filete dourado */
+  ctx.strokeStyle='#16205c';ctx.lineWidth=10;ctx.strokeRect(5,5,950,590);
+  ctx.strokeStyle='#c9a44c';ctx.lineWidth=2.5;ctx.strokeRect(12,12,936,576);
+}
+function desenharMoveis(){
+  /* balcão do café com volume + cafeteira */
+  caixa(16,7,3,1,34,'#a87c50','#6e4a2f','#54371f');
+  var cf=P(17.5,7.5,34);ret(cf.x-13,cf.y-24,26,24,'#22262f');ret(cf.x-8,cf.y-19,11,7,'#ff6b6b');
+  var x1=P(16.4,7.6,34),x2=P(18.6,7.6,34);
+  ret(x1.x-5,x1.y-7,10,7,'#f7f7f7');ret(x2.x-5,x2.y-7,10,7,'#f7f7f7');
   /* mesinha do café */
-  ret(16*TILE+4,10*TILE+4,56,24,'#6e4a2f');ret(16*TILE+4,10*TILE+4,56,5,'#a87c50');
-  ret(16*TILE+16,10*TILE+12,8,7,'#f7f7f7');ret(17*TILE+14,10*TILE+12,8,7,'#f7f7f7');
-  /* sofá da pausa (verde, como na campeã) + poltrona */
-  ret(15*TILE+2,12*TILE+2,3*TILE-4,30,'#1e6b4f');ret(15*TILE+2,12*TILE+2,3*TILE-4,9,'#27855f');
-  ret(15*TILE+2,12*TILE+14,10,18,'#18573f');ret(18*TILE-12,12*TILE+14,10,18,'#18573f');
-  ret(16*TILE+2,12*TILE+13,26,12,'#2e9e6b');ret(17*TILE-2,12*TILE+13,26,12,'#2e9e6b');
-  ret(16*TILE+8,12*TILE+15,12,9,'#c0392b');ret(17*TILE+4,12*TILE+15,12,9,'#e8b84b');
-  ret(18*TILE+6,12*TILE+4,26,28,'#8e44ad');ret(18*TILE+6,12*TILE+4,26,8,'#a55fc0');
-  ret(18*TILE+11,12*TILE+14,16,11,'#b07cc6');
-  texto('PAUSA',16.5*TILE,13*TILE+16,'#cdeeda',10);
-  /* mesa oval de reunião sobre o tapete vermelho */
-  ctx.fillStyle='#54371f';ctx.beginPath();ctx.ellipse(9.5*TILE,12.55*TILE,86,26,0,0,7);ctx.fill();
-  ctx.fillStyle='#8a623f';ctx.beginPath();ctx.ellipse(9.5*TILE,12.45*TILE,86,25,0,0,7);ctx.fill();
-  ctx.fillStyle='#a87c50';ctx.beginPath();ctx.ellipse(9.5*TILE,12.42*TILE,74,19,0,0,7);ctx.fill();
-  [7.7,9.5,11.3].forEach(function(c){ret(c*TILE-8,12*TILE+11,16,10,'#f7f7f7');ret(c*TILE-6,12*TILE+13,12,2,'#c9d4e8');});
-  ret(9.5*TILE-5,12*TILE+4,10,8,'#c0392b'); /* centro de mesa */
-  /* cadeiras em volta da mesa oval */
-  [6.2,8.2,10.2,12.2].forEach(function(c){
-    ret(c*TILE,11*TILE+12,22,12,'#24306e');ret(c*TILE,11*TILE+12,22,4,'#31419c');
-    ret(c*TILE,13*TILE+10,22,12,'#24306e');ret(c*TILE,13*TILE+18,22,4,'#31419c');
+  caixa(16.1,10.1,1.8,.8,20,'#a87c50','#6e4a2f','#54371f');
+  /* sofá verde da pausa com encosto e almofadas */
+  caixa(15,12.35,3,.65,26,'#27855f','#1e6b4f','#18573f');
+  caixa(15,12.9,3,.75,17,'#2e9e6b','#1e6b4f','#18573f');
+  var al1=P(15.8,13.2,17),al2=P(17.1,13.2,17);
+  ret(al1.x-8,al1.y-12,15,11,'#c0392b');ret(al2.x-8,al2.y-12,15,11,'#e8b84b');
+  /* poltrona */
+  caixa(18.25,12.3,.95,.6,24,'#a55fc0','#8e44ad','#7d3c98');
+  caixa(18.25,12.85,.95,.7,15,'#b07cc6','#8e44ad','#7d3c98');
+  var tp=P(16.5,14.1);texto('PAUSA',tp.x,tp.y,'#cdeeda',12);
+  /* mesa oval de reunião com volume sobre o tapete vermelho */
+  var mc=P(9.5,12.55);
+  ctx.fillStyle='#54371f';ctx.beginPath();ctx.ellipse(mc.x,mc.y-8,108,40,0,0,7);ctx.fill();
+  ctx.fillStyle='#6e4a2f';ctx.fillRect(mc.x-108,mc.y-16,216,9);
+  ctx.fillStyle='#8a623f';ctx.beginPath();ctx.ellipse(mc.x,mc.y-16,108,40,0,0,7);ctx.fill();
+  ctx.fillStyle='#a87c50';ctx.beginPath();ctx.ellipse(mc.x,mc.y-17,94,33,0,0,7);ctx.fill();
+  [7.8,9.5,11.2].forEach(function(gx){var pp=P(gx,12.55,20);ret(pp.x-9,pp.y-5,18,11,'#f7f7f7');ret(pp.x-7,pp.y-3,14,2,'#c9d4e8');});
+  ret(mc.x-6,mc.y-27,12,9,'#c0392b');
+  /* cadeiras da reunião */
+  [6.3,8.3,10.3,12.3].forEach(function(gx){
+    caixa(gx,11.15,.75,.5,15,'#31419c','#24306e','#1a2456');
+    caixa(gx,13.6,.75,.5,15,'#31419c','#24306e','#1a2456');
   });
-  texto('REUNIÃO',9.5*TILE,11*TILE+16,'#ffd9d9',10);
   /* plantas nos cantos */
-  [[0,2],[19,2],[0,13],[19,13],[19,6]].forEach(function(pl){
-    var x=pl[0]*TILE,y=pl[1]*TILE;
-    ret(x+8,y+20,16,10,'#a0522d');ret(x+8,y+20,16,3,'#c06a3a');
-    ret(x+12,y+6,8,16,'#229954');ret(x+4,y+10,10,10,'#27ae60');
-    ret(x+18,y+10,10,10,'#1e8449');ret(x+11,y+2,10,10,'#2ecc71');
+  [[.2,2.2],[19.1,2.2],[.2,13.9],[19.1,13.9],[19.1,5.6]].forEach(function(pl){
+    var c=P(pl[0]+.4,pl[1]+.4);
+    ret(c.x-9,c.y-12,18,12,'#a0522d');ret(c.x-9,c.y-12,18,4,'#c06a3a');
+    ctx.fillStyle='#229954';ctx.beginPath();ctx.arc(c.x,c.y-24,13,0,7);ctx.fill();
+    ctx.fillStyle='#2ecc71';ctx.beginPath();ctx.arc(c.x-9,c.y-17,9,0,7);ctx.arc(c.x+9,c.y-17,9,0,7);ctx.fill();
   });
-  /* filete interno da moldura por cima do piso */
-  ctx.strokeStyle='#16205c';ctx.lineWidth=6;ctx.strokeRect(3,3,634,474);
-  ctx.strokeStyle='#c9a44c';ctx.lineWidth=2;ctx.strokeRect(7,7,626,466);
 }
 function desenharMesa(a){
-  var p=a.p,m=p.mesa;
-  ret(m.x+3,m.y+26,9,16,'#4a3220');ret(m.x+m.w-12,m.y+26,9,16,'#4a3220');
-  ret(m.x-2,m.y+12,m.w+4,17,'#7a5230');ret(m.x-2,m.y+12,m.w+4,5,'#a87c50');ret(m.x-2,m.y+26,m.w+4,3,'#5f3f22');
-  ret(m.x+4,m.y+19,15,7,'#6e4a2f');ret(m.x+9,m.y+21,5,2,'#c9a44c'); /* gaveta */
-  ret(m.x+m.w-19,m.y+19,15,7,'#6e4a2f');ret(m.x+m.w-14,m.y+21,5,2,'#c9a44c');
-  /* cadeira azul-marinho encostada na mesa, sob o boneco */
-  ret(p.casa.x-13,p.casa.y-34,26,16,'#24306e');ret(p.casa.x-13,p.casa.y-34,26,4,'#31419c');
-  ret(p.casa.x-13,p.casa.y-18,26,7,'#1a2456');ret(p.casa.x-2,p.casa.y-11,4,9,'#151824');
-  /* computador */
-  var cx=m.x+m.w/2;
-  ret(cx-15,m.y-16,30,22,'#151824');
-  ret(cx-12,m.y-13,24,16,a.modo==='bloqueada'?'#5a1f1f':a.modo==='semdado'?'#3a3f52':'#173a5e');
+  var p=a.p,gx=p.mesa.x/TILE,gy=p.mesa.y/TILE;
+  /* cadeira azul-marinho atrás do boneco (lado sul da mesa) */
+  caixa(gx+.65,gy+1.05,.7,.45,20,'#31419c','#24306e','#1a2456');
+  /* mesa de madeira com volume e gavetas */
+  caixa(gx,gy,2,1,27,'#a87c50','#7a5230','#5f3f22');
+  var g1=P(gx+.35,gy+1,14),g2=P(gx+1.65,gy+1,14);
+  ret(g1.x-8,g1.y-4,16,8,'#6e4a2f');ret(g1.x-2,g1.y-1,5,2,'#c9a44c');
+  ret(g2.x-8,g2.y-4,16,8,'#6e4a2f');ret(g2.x-2,g2.y-1,5,2,'#c9a44c');
+  /* plaquinha com a cor da IA na frente da mesa */
+  var pl=P(gx+1,gy+1,22);ret(pl.x-7,pl.y-3,14,6,p.roupa);
+  /* computador em pé sobre a mesa, tela três-quartos */
+  var c=P(gx+1,gy+.42,27);
+  poli([{x:c.x-19,y:c.y-34},{x:c.x+15,y:c.y-40},{x:c.x+15,y:c.y-12},{x:c.x-19,y:c.y-6}],'#151824');
+  var tela=a.modo==='bloqueada'?'#5a1f1f':a.modo==='semdado'?'#3a3f52':'#173a5e';
+  poli([{x:c.x-16,y:c.y-31},{x:c.x+12,y:c.y-36.5},{x:c.x+12,y:c.y-14.5},{x:c.x-16,y:c.y-9}],tela);
   if(a.modo==='trabalhando'&&a.estado==='casa'){
     var linhas=1+Math.floor(tempo*3+a.quadro)%3;
-    for(var i=0;i<linhas;i++)ret(cx-10,m.y-11+i*5,8+((i*7+Math.floor(tempo*2))%12),2,'#7ee787');
-  }else if(a.modo==='bloqueada'){texto('!',cx,m.y+1,'#ff6b6b',13);}
-  ret(cx-3,m.y+6,6,5,'#151824');
-  ret(cx-13,m.y+16,26,5,'#22262f'); /* teclado */
-  /* plaquinha com a cor da IA */
-  ret(m.x+4,m.y+19,10,6,p.roupa);
+    for(var i=0;i<linhas;i++)ret(c.x-13,c.y-28+i*6,9+((i*7+Math.floor(tempo*2))%13),2.4,'#7ee787');
+  }else if(a.modo==='bloqueada'){texto('!',c.x-2,c.y-15,'#ff6b6b',15);}
+  ret(c.x-4,c.y-7,7,7,'#151824');
+  /* teclado inclinado sobre o tampo */
+  losango(gx+.62,gy+.68,.76,.24,27.6,'#22262f');
 }
 function desenharBonecoPadrao(a){
-  var p=a.p,x=a.x,y=a.y; /* y = pés; boneco maior e detalhado (~54px) */
+  var p=a.p,x=a.sx,y=a.sy; /* pés projetados no chão inclinado */
   var bob=a.andando?Math.abs(Math.sin(a.quadro))*2.4:Math.sin(a.quadro)*0.7;
   var topo=y-52-bob;
   ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(x,y+2,14,4.5,0,0,7);ctx.fill();
@@ -437,7 +460,7 @@ function desenharBonecoPadrao(a){
     var t=balao.length>30?balao.slice(0,29)+'…':balao;
     ctx.font='bold 10px system-ui,sans-serif';
     var w=Math.min(190,ctx.measureText(t).width+14);
-    var bx=Math.max(4,Math.min(640-w-4,x-w/2)),by=Math.max(4,topo-46);
+    var bx=Math.max(4,Math.min(960-w-4,x-w/2)),by=Math.max(4,topo-46);
     ctx.fillStyle='rgba(255,253,244,.96)';
     ctx.beginPath();ctx.roundRect(bx,by,w,19,6);ctx.fill();
     ctx.beginPath();ctx.moveTo(x-4,by+19);ctx.lineTo(x+4,by+19);ctx.lineTo(x,by+25);ctx.fill();
@@ -448,12 +471,19 @@ function desenharBonecoPadrao(a){
    basta registrar SPRITES['Nome']=function(a){...} sem mexer na sala/lógica. */
 var SPRITES={};
 EQUIPE.concat([CHEFE]).forEach(function(p){SPRITES[p.nome]=desenharBonecoPadrao;});
-function desenharBoneco(a){(SPRITES[a.p.nome]||desenharBonecoPadrao)(a);}
+function desenharBoneco(a){ctx.save();ctx.translate(a.sx,a.sy);var e=1.55*(a.esc||.8);ctx.scale(e,e);ctx.translate(-a.sx,-a.sy);(SPRITES[a.p.nome]||desenharBonecoPadrao)(a);ctx.restore();}
 function desenhar(){
   desenharSala();
-  agentes.concat([chefeAg]).forEach(desenharMesa);
-  /* bonecos ordenados por profundidade */
-  agentes.concat([chefeAg]).slice().sort(function(a,b){return a.y-b.y;}).forEach(desenharBoneco);
+  desenharMoveis();
+  var todos=agentes.concat([chefeAg]);
+  todos.forEach(function(a){var g=gradeDe(a),pt=P(g.gx+.5,g.gy+.9);a.sx=pt.x;a.sy=pt.y;a.esc=pt.esc;a.prof=g.gy;});
+  /* mesas e bonecos ordenados por profundidade no chão inclinado */
+  var itens=[];
+  todos.forEach(function(a){
+    itens.push({prof:a.p.mesa.y/TILE+.6,fn:function(){desenharMesa(a);}});
+    itens.push({prof:a.prof+1.1,fn:function(){desenharBoneco(a);}});
+  });
+  itens.sort(function(i,j){return i.prof-j.prof;}).forEach(function(i){i.fn();});
 }
 var ultimo=performance.now();
 function laco(agora){
@@ -483,16 +513,16 @@ function mostrarPainel(a){
 mostrarPainel(porNome['Flora']);
 cv.addEventListener('click',function(ev){
   var r=cv.getBoundingClientRect();
-  var x=(ev.clientX-r.left)*640/r.width,y=(ev.clientY-r.top)*480/r.height;
+  var x=(ev.clientX-r.left)*960/r.width,y=(ev.clientY-r.top)*600/r.height;
   var todos=agentes.concat([chefeAg]),melhor=null,md=1e9;
   todos.forEach(function(a){
-    var dist=Math.hypot(a.x-x,(a.y-16)-y);
+    var dist=Math.hypot(a.sx-x,(a.sy-26)-y);
     if(dist<md){md=dist;melhor=a;}
   });
-  if(melhor&&md<30){mostrarPainel(melhor);return;}
+  if(melhor&&md<42){mostrarPainel(melhor);return;}
   for(var i=0;i<todos.length;i++){
-    var m=todos[i].p.mesa;
-    if(x>=m.x-4&&x<=m.x+m.w+4&&y>=m.y-20&&y<=m.y+m.h+16){mostrarPainel(todos[i]);return;}
+    var c=P(todos[i].p.mesa.x/TILE+1,todos[i].p.mesa.y/TILE+.5,14);
+    if(Math.abs(x-c.x)<52&&Math.abs(y-c.y)<34){mostrarPainel(todos[i]);return;}
   }
 });
 
