@@ -269,16 +269,16 @@ var SPRITES={
   pele:'#ffe3d0',olho:'#5b7fa6',laco:'#1c2a6b',roupa:'#ffffff',roupaDetalhe:'#7ea0e0',
   capa:'#1c2a6b',gema:'#d42a3a',bota:'#1c2a6b',orelhaPontuda:true}
 };
-var flora={nome:'Flora',quadros:[11,11,12],cfg:SPRITES.flora,x:19,y:5,px:19,py:5,dir:'baixo',frame:0,andando:false,
+var flora={nome:'Flora',quadros:[11,11,12],idle:[5,5,5],idleBlend:1,faseIdle:0,cfg:SPRITES.flora,x:19,y:5,px:19,py:5,dir:'baixo',frame:0,andando:false,
  caminho:[],pausaAte:0,status:null,distancia:0,
  passeio:[{x:19,y:5},{x:26,y:10},{x:10,y:14},{x:26,y:6},{x:26,y:16},{x:5,y:9},{x:19,y:5}],passeioIdx:0};
-var ann={nome:'Ann',quadros:[10,11,8],cfg:SPRITES.flora,x:3,y:9,px:3,py:9,dir:'baixo',frame:0,andando:false,
+var ann={nome:'Ann',quadros:[10,11,8],idle:[4,4,4],idleBlend:1,faseIdle:1.7,cfg:SPRITES.flora,x:3,y:9,px:3,py:9,dir:'baixo',frame:0,andando:false,
  caminho:[],pausaAte:1800,status:null,distancia:0,
  passeio:[{x:3,y:9},{x:26,y:10},{x:10,y:14},{x:26,y:6},{x:26,y:16},{x:5,y:16},{x:3,y:9}],passeioIdx:0};
-var yaa={nome:'Yaa',quadros:[9,9,10],cfg:SPRITES.flora,x:7,y:9,px:7,py:9,dir:'baixo',frame:0,andando:false,
+var yaa={nome:'Yaa',quadros:[9,9,10],idle:[8,2,8],idleBlend:1,faseIdle:3.1,cfg:SPRITES.flora,x:7,y:9,px:7,py:9,dir:'baixo',frame:0,andando:false,
  caminho:[],pausaAte:3600,status:null,distancia:0,
  passeio:[{x:7,y:9},{x:26,y:16},{x:26,y:6},{x:10,y:14},{x:26,y:10},{x:5,y:9},{x:7,y:9}],passeioIdx:0};
-var hakuren={nome:'Hakuren',quadros:[7,7,6],cfg:SPRITES.flora,x:11,y:9,px:11,py:9,dir:'baixo',frame:0,andando:false,
+var hakuren={nome:'Hakuren',quadros:[7,7,6],idle:[6,6,2],idleBlend:1,faseIdle:4.6,cfg:SPRITES.flora,x:11,y:9,px:11,py:9,dir:'baixo',frame:0,andando:false,
  caminho:[],pausaAte:5400,status:null,distancia:0,
  passeio:[{x:11,y:9},{x:26,y:10},{x:26,y:16},{x:10,y:14},{x:26,y:6},{x:5,y:16},{x:11,y:9}],passeioIdx:0};
 var PERSONAGENS=[flora,ann,yaa,hakuren];
@@ -328,10 +328,13 @@ function proximoDestino(personagem,agora){
 function moverPersonagem(personagem,agora,dt){
   if(!personagem.caminho.length){
     personagem.andando=false;
+    /* transicao suave andar->parar: mistura p/ pose idle em ~0,28s */
+    personagem.idleBlend=Math.min(1,(personagem.idleBlend||0)+dt/280);
     if(agora>=personagem.pausaAte)proximoDestino(personagem,agora);
     return;
   }
   personagem.andando=true;
+  personagem.idleBlend=Math.max(0,(personagem.idleBlend||0)-dt/180);
   var alvo=personagem.caminho[0],vel=2.2*dt/1000; /* tiles por segundo */
   var dx=alvo.x-personagem.px,dy=alvo.y-personagem.py,dist=Math.hypot(dx,dy);
   if(Math.abs(dx)>Math.abs(dy))personagem.dir=dx>0?'direita':'esquerda';
@@ -502,18 +505,37 @@ function desenharPersonagem(personagem,agora){
   }
   var linha=personagem.dir==='baixo'?1:personagem.dir==='cima'?2:0;
   var nq=personagem.quadros[linha];
-  var quadro=personagem.andando?Math.floor((personagem.fase||0)*nq)%nq:0;
+  var quadroAndar=Math.floor((personagem.fase||0)*nq)%nq;
+  /* pose de parada: quadro neutro do proprio video (pernas juntas) por
+     direcao + idle animado continuo: respiracao (sobe/desce sutil com
+     pes plantados), leve balanco lateral e sombra acompanhando */
+  var quadroIdle=personagem.idle[linha];
+  var blend=personagem.idleBlend||0;
+  var t=(agora||0)/1000+(personagem.faseIdle||0);
+  var resp=Math.sin(t*2.86);            /* ciclo de respiracao ~2,2s */
+  var balanco=Math.sin(t*2.1)*0.03;     /* balanco lateral sutil, visivel */
   var larg=42,alt=57;
-  elipse(cx,pesY+1,13,4,'rgba(30,18,8,.35)');
-  ctx.save();
-  ctx.translate(cx,pesY);
-  if(personagem.dir==='esquerda')ctx.scale(-1,1); /* perfil original olha p/ direita */
-  ctx.drawImage(personagem.img,quadro*66,linha*90,66,90,-larg/2,-alt,larg,alt);
-  ctx.restore();
+  elipse(cx,pesY+1,13+resp*0.6*blend,4,'rgba(30,18,8,.35)');
+  function desenhaQuadro(q,alfa,respira){
+    if(alfa<=0.01)return;
+    ctx.save();
+    ctx.globalAlpha=alfa;
+    ctx.translate(cx,pesY);
+    if(personagem.dir==='esquerda')ctx.scale(-1,1); /* perfil original olha p/ direita */
+    if(respira){
+      ctx.rotate(balanco*blend);
+      ctx.translate(0,-1.4*resp*blend);
+      ctx.scale(1,1+0.02*resp*blend); /* respira sem tirar o pe do chao */
+    }
+    ctx.drawImage(personagem.img,q*66,linha*90,66,90,-larg/2,-alt,larg,alt);
+    ctx.restore();
+  }
+  desenhaQuadro(quadroAndar,1-blend,false);
+  desenhaQuadro(quadroIdle,blend,true);
   /* nome flutuando com pontinho de status */
   ctx.font='bold 11px system-ui,sans-serif';
   var nlarg=ctx.measureText(personagem.nome).width+20;
-  var bx=cx-nlarg/2,by=pesY-alt-17;
+  var bx=cx-nlarg/2,by=pesY-alt-17-resp*1.6*blend;
   ctx.fillStyle='rgba(255,253,244,.95)';
   ctx.beginPath();ctx.roundRect(bx,by,nlarg,15,4);ctx.fill();
   ctx.strokeStyle='rgba(43,28,20,.6)';ctx.lineWidth=1.2;ctx.stroke();
