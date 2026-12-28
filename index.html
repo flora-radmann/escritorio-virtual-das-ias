@@ -1,10 +1,110 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<title>Escritorio Virtual das IAs - sala pixel v58 previa tampo inteiro 2026-12-28</title>
-<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#141a33}body{display:flex;align-items:center;justify-content:center;height:100dvh}canvas{display:block;box-shadow:0 18px 50px rgba(0,0,0,.5)}</style>
+<title>Escritório Virtual das IAs - v61 prévia menu Stardew 2026-12-28</title>
+<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#141a33}body{height:100dvh}canvas#sala{position:fixed;inset:0;display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}canvas#sala.arrastando{cursor:grabbing}#selo{position:fixed;top:10px;left:10px;z-index:5;max-width:min(92vw,560px);
+ background:linear-gradient(#fff3d6,#f7e3b2);color:#5b3a1a;font:600 13px/1.35 Georgia,serif;
+ padding:7px 12px;border:3px solid #7a4a21;border-radius:12px;
+ box-shadow:inset 0 0 0 2px #e8c98a,0 4px 14px rgba(40,20,0,.45);pointer-events:none}
+#selo b{color:#8a4b12}
+#zoomctl{position:fixed;right:10px;bottom:10px;z-index:6;display:flex;gap:6px}
+#zoomctl button{min-width:44px;height:44px;padding:0 12px;border-radius:12px;
+ border:3px solid #7a4a21;background:linear-gradient(#fff3d6,#f0d69c);color:#5b3a1a;
+ font:700 18px Georgia,serif;cursor:pointer;box-shadow:inset 0 0 0 2px #e8c98a,0 4px 10px rgba(40,20,0,.4)}
+#zoomctl button:active{transform:translateY(1px);background:linear-gradient(#f0d69c,#e3c078)}
+#zoomctl button.texto{font-size:13px}
+#dica{position:fixed;left:10px;bottom:10px;z-index:6;background:linear-gradient(#fff3d6,#f7e3b2);
+ color:#5b3a1a;font:600 12px/1.35 Georgia,serif;padding:7px 11px;border:3px solid #7a4a21;
+ border-radius:12px;box-shadow:inset 0 0 0 2px #e8c98a;pointer-events:none;max-width:62vw}
+/* ===== v61 menu do personagem, pegada Stardew Valley ===== */
+#menu{position:fixed;top:12px;right:12px;z-index:7;width:min(392px,94vw);
+ max-height:calc(100dvh - 84px);overflow:auto;display:none;color:#4a2f14;
+ font:14px/1.45 system-ui,sans-serif;padding:0 0 14px;border-radius:20px;
+ border:5px solid #6e421c;
+ background:
+  radial-gradient(circle at 18px 18px,#8a5a2b 3.5px,transparent 4px),
+  radial-gradient(circle at calc(100% - 18px) 18px,#8a5a2b 3.5px,transparent 4px),
+  radial-gradient(circle at 18px calc(100% - 18px),#8a5a2b 3.5px,transparent 4px),
+  radial-gradient(circle at calc(100% - 18px) calc(100% - 18px),#8a5a2b 3.5px,transparent 4px),
+  repeating-linear-gradient(0deg,rgba(122,74,33,.045) 0 2px,transparent 2px 7px),
+  linear-gradient(160deg,#fff6dc,#f9e7ba 55%,#f3d99e);
+ box-shadow:inset 0 0 0 3px #e9cd8f,inset 0 0 34px rgba(146,94,32,.35),0 22px 55px rgba(30,15,0,.55);
+ scrollbar-width:thin;scrollbar-color:#a97a3f transparent}
+#menu.aberto{display:block;animation:menuEntra .22s ease-out}
+@keyframes menuEntra{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
+#menu .plaque{margin:12px 14px 0;padding:9px 44px 8px;text-align:center;border-radius:14px;
+ border:3px solid #6e421c;color:#fff8e6;
+ background:linear-gradient(#a06a33,#7c4f22 60%,#6e421c);
+ box-shadow:inset 0 1px 0 rgba(255,240,200,.65),inset 0 -3px 0 rgba(0,0,0,.22),0 3px 8px rgba(80,45,5,.35)}
+#menu .plaque h2{margin:0;font:700 25px/1.1 Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 0 rgba(60,32,0,.55)}
+#menu .plaque .cargo{font:italic 600 12.5px Georgia,serif;color:#ffe3a3;margin-top:2px}
+#menu .fechar{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:50%;
+ border:3px solid #6e421c;background:radial-gradient(circle at 35% 30%,#ff9d7a,#d84f35);color:#fff;
+ font:700 15px system-ui;cursor:pointer;box-shadow:0 3px 7px rgba(80,30,0,.45);z-index:2}
+#menu .fechar:active{transform:translateY(1px)}
+#menu .topo{display:flex;gap:14px;padding:14px 16px 2px;align-items:stretch}
+#menu .retrato{position:relative;flex:0 0 128px;width:128px;height:150px;border-radius:14px;
+ border:4px solid #6e421c;overflow:hidden;background:linear-gradient(#cfe8c8,#9ccb8e);
+ box-shadow:inset 0 0 0 3px #e9cd8f,0 5px 12px rgba(80,45,5,.35)}
+#menu .retrato img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+#menu .retrato .sprite{position:absolute;right:1px;bottom:1px;width:54px;height:74px;
+ image-rendering:pixelated;background-size:1200% 300%;background-repeat:no-repeat;
+ filter:drop-shadow(0 3px 2px rgba(60,35,0,.45));animation:idleMenu 1.15s steps(12) infinite}
+@keyframes idleMenu{from{background-position:0 50%}to{background-position:109.0909% 50%}}
+#menu .retrato .semretrato{position:absolute;left:0;right:0;bottom:0;padding:2px 4px;text-align:center;
+ font:700 9.5px system-ui;color:#fff8e6;background:rgba(90,55,15,.78)}
+#menu .resumo{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
+#menu .estado{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;
+ padding:5px 12px 5px 9px;border-radius:999px;border:2.5px solid #6e421c;
+ font:700 13px Georgia,serif;color:#4a2f14;background:linear-gradient(#fff8e2,#f6dfae);
+ box-shadow:0 2px 6px rgba(80,45,5,.3)}
+#menu .estado i{width:11px;height:11px;border-radius:50%;border:2px solid rgba(74,47,20,.55);flex:0 0 auto}
+#menu .onde{font:italic 600 13px Georgia,serif;color:#7a5326}
+#menu .coracao{display:flex;align-items:center;gap:6px;font:700 12px Georgia,serif;color:#8a4b12}
+#menu .coracao svg{flex:0 0 auto;filter:drop-shadow(0 1px 1px rgba(90,30,0,.4))}
+#menu section{margin:12px 16px 0;padding:10px 13px 11px;border-radius:14px;
+ border:2.5px solid rgba(122,74,33,.55);
+ background:linear-gradient(rgba(255,252,240,.72),rgba(255,244,205,.55));
+ box-shadow:inset 0 1px 0 #fffdf4,0 2px 6px rgba(122,74,33,.16)}
+#menu h3{margin:0 0 7px;font:700 13px Georgia,serif;letter-spacing:.09em;text-transform:uppercase;
+ color:#7c4a16;display:flex;align-items:center;gap:8px}
+#menu h3::after{content:"";flex:1;height:3px;border-radius:2px;
+ background:repeating-linear-gradient(90deg,#c99a55 0 7px,transparent 7px 12px)}
+#menu h3 svg{flex:0 0 auto}
+#menu .tarefaAtual{font:600 14.5px/1.4 Georgia,serif;color:#4a2f14}
+#menu .meta{font-size:12px;color:#8a6a3d;margin-top:3px}
+#menu .vencido{color:#b3372a;font-weight:700}
+#menu .energia{display:flex;align-items:center;gap:10px}
+#menu .barra{flex:1;height:20px;border-radius:10px;border:3px solid #6e421c;overflow:hidden;
+ background:repeating-linear-gradient(90deg,#e8d9ae 0 14px,#dfc995 14px 16px);
+ box-shadow:inset 0 2px 5px rgba(90,55,10,.35)}
+#menu .barra i{display:block;height:100%;border-radius:6px;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 14px,transparent 14px 16px),
+ linear-gradient(#8fe388,#43b84f 55%,#2e9440);
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.55);transition:width .5s ease}
+#menu .barra.baixa i{background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 14px,transparent 14px 16px),
+ linear-gradient(#ffd76a,#f0a832 55%,#d9821e)}
+#menu .barra.critica i{background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 14px,transparent 14px 16px),
+ linear-gradient(#ff9d7a,#e05236 55%,#b3372a)}
+#menu .pct{font:700 19px Georgia,serif;color:#5b3a1a;min-width:58px;text-align:right}
+#menu ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+#menu li{position:relative;padding:8px 11px 8px 30px;border-radius:11px;
+ border:2px solid rgba(122,74,33,.45);background:rgba(255,253,244,.75)}
+#menu li::before{content:"";position:absolute;left:10px;top:13px;width:10px;height:10px;
+ transform:rotate(45deg);border:2.5px solid #a97a3f;background:#ffe9b8;border-radius:2px}
+#menu li b{font:700 13.5px Georgia,serif;color:#4a2f14}
+#menu .seloStatus{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;
+ font:700 10.5px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#fff8e6;
+ background:#8a6a3d;border:1.5px solid #6e421c;vertical-align:1px}
+#menu .seloStatus.feita{background:#3f9e4d}#menu .seloStatus.andando{background:#3a7bd5}
+#menu .seloStatus.vez{background:#d9821e}
+#menu .rodape{margin:12px 18px 0;text-align:center;font:italic 11.5px Georgia,serif;color:#97733f}
+@media(max-width:640px){#dica{display:none}#menu{top:auto;bottom:64px;right:8px;left:8px;width:auto;max-height:64dvh}
+ #menu .retrato{flex-basis:104px;width:104px;height:126px}#menu .plaque h2{font-size:22px}}
+</style>
 </head><body>
-<canvas id="sala" width="1792" height="1344" aria-label="Sala pixel art do escritório virtual com as dez IAs e Tohru, Hirako e Rize provisórios"></canvas>
+<div id="selo" role="status">estados: carregando…</div>
+<aside id="menu" aria-live="polite"></aside><div id="zoomctl"><button id="zmenos" aria-label="Diminuir zoom">−</button><button id="zmais" aria-label="Aumentar zoom">+</button><button id="ztudo" class="texto">Ver tudo</button><button id="zreset" class="texto" aria-label="Voltar ao zoom inicial">Reset</button></div><div id="dica">Toque num personagem · arraste com o dedo para navegar · pinça/roda para zoom</div><canvas id="sala" width="1792" height="1344" aria-label="Sala pixel art do escritório virtual com as dez IAs e Tohru, Hirako e Rize provisórios"></canvas>
 <script>
 'use strict';
 /* v3 2026-12-23 — montagem refeita do zero sobre a sala pixel aprovada.
@@ -13,7 +113,10 @@
    (centros x abaixo), cadeira ao norte, costas do monitor para a sala,
    lazer à direita. Rotas só por corredores marcados à mão; camada de
    frente recortada móvel por móvel do próprio fundo, ordem pela base.
-   Estados estáticos de demonstração, sem dado ao vivo, sem sincronização.
+   v59 prévia (2026-12-28): estados reais leves — a página busca a aba
+   Status do espelho público sanitizado ao abrir e a cada 15 min com a
+   página aberta e visível (sem cron, sem rotina da Flora). Dado velho
+   ou falha de busca cai para a demonstração rotulada no selo.
    Ru/Jarvis/Nya/Tia sentados até o vídeo de domingo 27/12, sem deslizar. */
 var cv=document.getElementById('sala'),ctx=cv.getContext('2d');
 /* v49 local sem publicar: v46 oficial + andar Jarvis perfil puro camera fixa (6 poses/ciclo); Tia segue no provisório por folha. Historico v16-v45 em memory/topics/escritorio-virtual-das-ias.md. */
@@ -338,6 +441,7 @@ var DADOS_ESTATICOS={
  Tohru:{estado:'revisando',alvo:'Jarvis'},Hirako:{estado:'livre'},
  Rize:{estado:'pausa'}
 };
+var MAPA_ATUAL=DADOS_ESTATICOS;
 /* v23: casas sem mesa nova + rota de ida desenhada a mao (volta e o
    reverso). Tohru reuniao -> mesa do Jarvis; Hirako pingue -> jogos;
    Rize pufe verde -> cafe pela entrada do cafe. */
@@ -376,6 +480,8 @@ function porNome(n){return PERSONAGENS.filter(function(p){return p.nome===n;})[0
 function acoesDoEstado(p,dado,esperaInicial){
   if(EXTRA[p.nome]){
     var ex=EXTRA[p.nome],c=ex.casa,dst=ex.destino;
+    if(dado._real&&!(p.nome==='Tohru'&&(dado.estado==='delegando'||dado.estado==='revisando')&&dado.alvo==='Jarvis'))
+      return[{tipo:'esperar',ms:600000,dir:c.dir,sentado:c.sentado,onde:c.onde}];
     var volta=ex.caminho.slice(0,-1).reverse().concat([{x:c.x,y:c.y}]);
     return[{tipo:'esperar',ms:esperaInicial,dir:c.dir,sentado:c.sentado,onde:c.onde},
       {tipo:'ir',caminho:ex.caminho,destino:{x:dst.x,y:dst.y},
@@ -443,6 +549,7 @@ function acoesDoEstado(p,dado,esperaInicial){
   return ficar;
 }
 function aplicarComportamento(mapa){
+  MAPA_ATUAL=mapa||DADOS_ESTATICOS;
   var esperas={Ann:1200,Last:7000,Yaa:4200,Ria:11500,Tohru:2500,Hirako:30000,Rize:5500,Tia:26000};
   var cafeSlot=0,loungeSlot=0,livreSlot=0;
   var convPorAlvo={};
@@ -464,13 +571,13 @@ function aplicarComportamento(mapa){
     if(dado.estado==='livre')p.loungeSlot=loungeSlot++;
     p.livreSlot=(dado.estado==='livre'&&p.nome!=='Ria'&&p.nome!=='Hirako')?livreSlot++:99;
     p.flipSlot=p.livreSlot===1?0:(p.livreSlot===2?1:99);
-    p.estado=dado.estado;p.rotulo=dado.estado;
+    p.estado=dado.estado;p.rotulo=dado.rotulo||dado.estado;
     p.acoes=acoesDoEstado(p,dado,esperas[p.nome]||0);
     p.caminho=[];p.esperaAte=0;
   });
 }
 function proximaAcao(p,agora){
-  if(!p.acoes.length)p.acoes=acoesDoEstado(p,DADOS_ESTATICOS[p.nome]||{estado:'aguardando'},5000);
+  if(!p.acoes.length)p.acoes=acoesDoEstado(p,MAPA_ATUAL[p.nome]||{estado:'aguardando'},5000);
   var a=p.acoes.shift();
   if(a.tipo==='esperar'){
     p.onde=a.onde;p.dir=a.dir||p.dir;p.sentadoAlvo=a.sentado;p.esperaAte=agora+a.ms;
@@ -722,35 +829,491 @@ function desenharPlaquinhas(){
     ctx.fillText(it.p.rotulo,cx,it.y+32);
   });
 }
-var ESCALA_TELA=1;
+/* v60 prévia zoom (2026-12-28): câmera preenche a tela no PC
+   (sem laterais escuras), zoom na roda do mouse sem Ctrl, pinça,
+   botões +/-, arrastar para navegar, Ver tudo e Reset.
+   No celular em pé a sala segue girada e abre inteira; pinça/arrastar
+   aproximam e navegam igual. */
+var CAM={zoom:1,panX:0,panY:0,mexeu:false};
+function camDims(){
+  /* v61: nunca gira a sala. cover preenche a tela inteira (sem
+     bordas pretas); no celular em pé isso já abre com zoom e o
+     dedo arrasta para navegar. */
+  var W=window.innerWidth,H=window.innerHeight,retrato=H>W;
+  var cover=Math.max(W/1792,H/1344),fit=Math.min(W/1792,H/1344);
+  return{W:W,H:H,retrato:retrato,cover:cover,fit:fit,
+    minZoom:retrato?1:fit/cover};
+}
+function camClamp(){
+  var d=camDims();CAM.zoom=Math.max(d.minZoom,Math.min(4,CAM.zoom));
+  var esc=d.cover*CAM.zoom;
+  var hw=896*esc,hh=672*esc;
+  var mx=Math.max(0,hw-d.W/2),my=Math.max(0,hh-d.H/2);
+  CAM.panX=Math.max(-mx,Math.min(mx,CAM.panX));
+  CAM.panY=Math.max(-my,Math.min(my,CAM.panY));
+  return d;
+}
+function camReset(){
+  var d=camDims();
+  CAM.zoom=d.retrato?1.18:1;CAM.panX=0;CAM.panY=0;CAM.mexeu=false;camClamp();
+}
+function camVerTudo(){
+  var d=camDims();CAM.zoom=d.minZoom;CAM.panX=0;CAM.panY=0;CAM.mexeu=true;camClamp();
+}
+function telaParaMundo(sx,sy){
+  var d=camDims(),esc=d.cover*CAM.zoom;
+  var dx=sx-d.W/2-CAM.panX,dy=sy-d.H/2-CAM.panY;
+  return{x:896+dx/esc,y:672+dy/esc};
+}
+function camZoomEm(sx,sy,fator){
+  var antes=telaParaMundo(sx,sy),d=camDims();
+  CAM.zoom=Math.max(d.minZoom,Math.min(4,CAM.zoom*fator));CAM.mexeu=true;
+  var esc=d.cover*CAM.zoom;
+  CAM.panX=sx-d.W/2-(antes.x-896)*esc;
+  CAM.panY=sy-d.H/2-(antes.y-672)*esc;camClamp();
+}
 function desenhar(agora){
-  ctx.setTransform(ESCALA_TELA,0,0,ESCALA_TELA,0,0);
+  var d=camClamp(),dpr=Math.min(2,window.devicePixelRatio||1),esc=d.cover*CAM.zoom;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#3a2a18';ctx.fillRect(0,0,d.W,d.H);
+  ctx.translate(d.W/2+CAM.panX,d.H/2+CAM.panY);
+  ctx.scale(esc,esc);ctx.translate(-896,-672);
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(BG,0,0,1792,1344);
-  /* v12: sem camada de frente — a máscara corta cada avatar por pixel;
-     ordem entre avatares continua pelos pés */
   PERSONAGENS.slice().sort(function(a,b){return a.y-b.y;})
     .forEach(function(p){desenharPersonagem(p,agora);});
+  if(window.__selecionado){var sp=window.__selecionado;
+    ctx.strokeStyle='rgba(255,215,106,.95)';ctx.lineWidth=4;
+    ctx.beginPath();ctx.ellipse(sp.x,sp.y+4,52,16,0,0,7);ctx.stroke();}
   desenharPingue(agora);
   desenharTelaFliperama(agora);
   desenharPlaquinhas();
 }
+var _ultimaOrientacao=null;
 function ajustarTela(){
-  var retrato=window.innerHeight>window.innerWidth;
-  var esc=retrato?Math.min(window.innerHeight/1792,window.innerWidth/1344)
-                 :Math.min(window.innerWidth/1792,window.innerHeight/1344);
-  cv.style.width=Math.floor(1792*esc)+'px';
-  cv.style.height=Math.floor(1344*esc)+'px';
-  /* v51: backing na resolucao fisica ate 2x (nunca abaixo do logico) */
-  ESCALA_TELA=Math.min(2,Math.max(1,esc*(window.devicePixelRatio||1)));
-  var bw=Math.round(1792*ESCALA_TELA),bh=Math.round(1344*ESCALA_TELA);
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var bw=Math.round(window.innerWidth*dpr),bh=Math.round(window.innerHeight*dpr);
   if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}
-  cv.style.transform=retrato?'rotate(90deg)':'none';
+  var retrato=window.innerHeight>window.innerWidth;
+  if(_ultimaOrientacao===null||retrato!==_ultimaOrientacao){_ultimaOrientacao=retrato;camReset();}
+  else camClamp();
 }
 window.addEventListener('resize',ajustarTela);
 window.addEventListener('orientationchange',ajustarTela);
 ajustarTela();
+/* roda do mouse: zoom direto, sem Ctrl */
+cv.addEventListener('wheel',function(e){
+  e.preventDefault();
+  camZoomEm(e.clientX,e.clientY,Math.exp(-e.deltaY*0.0015));
+},{passive:false});
+/* arrastar (mouse/toque) + pinça com dois dedos */
+var _pontos=new Map(),_pincaDist=0,_pincaMeio=null,_cliqueInicio=null;
+cv.addEventListener('pointerdown',function(e){
+  cv.setPointerCapture(e.pointerId);
+  _pontos.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(_pontos.size===1)_cliqueInicio={x:e.clientX,y:e.clientY,t:Date.now()};
+  else _cliqueInicio=null;
+  cv.classList.add('arrastando');
+  if(_pontos.size===2){
+    var a=[..._pontos.values()];
+    _pincaDist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+    _pincaMeio={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+  }
+});
+cv.addEventListener('pointermove',function(e){
+  if(!_pontos.has(e.pointerId))return;
+  var ant=_pontos.get(e.pointerId);
+  _pontos.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(_pontos.size===1){
+    CAM.panX+=e.clientX-ant.x;CAM.panY+=e.clientY-ant.y;CAM.mexeu=true;camClamp();
+  }else if(_pontos.size===2){
+    var a=[..._pontos.values()];
+    var dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+    var meio={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+    if(_pincaDist>0&&dist>0)camZoomEm(meio.x,meio.y,dist/_pincaDist);
+    if(_pincaMeio){CAM.panX+=meio.x-_pincaMeio.x;CAM.panY+=meio.y-_pincaMeio.y;camClamp();}
+    _pincaDist=dist;_pincaMeio=meio;
+  }
+});
+function _soltarPonto(e){
+  var eraClique=_cliqueInicio&&_pontos.size===1&&
+    Math.hypot(e.clientX-_cliqueInicio.x,e.clientY-_cliqueInicio.y)<7&&
+    Date.now()-_cliqueInicio.t<700;
+  _pontos.delete(e.pointerId);_pincaDist=0;_pincaMeio=null;_cliqueInicio=null;
+  if(_pontos.size===0)cv.classList.remove('arrastando');
+  if(eraClique&&e.type==='pointerup')clicarNaSala(e.clientX,e.clientY);
+}
+cv.addEventListener('pointermove',function(e){
+  if(e.pointerType==='mouse'&&_pontos.size===0)
+    cv.style.cursor=personagemEm(e.clientX,e.clientY)?'pointer':'grab';
+});
+cv.addEventListener('pointerup',_soltarPonto);
+cv.addEventListener('pointercancel',_soltarPonto);
+cv.addEventListener('dblclick',function(e){
+  var d=camDims();
+  if(CAM.zoom>d.minZoom*1.05&&CAM.zoom>=1)camReset();
+  else camZoomEm(e.clientX,e.clientY,2);
+});
+document.getElementById('zmais').addEventListener('click',function(){camZoomEm(window.innerWidth/2,window.innerHeight/2,1.35);});
+document.getElementById('zmenos').addEventListener('click',function(){camZoomEm(window.innerWidth/2,window.innerHeight/2,1/1.35);});
+document.getElementById('ztudo').addEventListener('click',camVerTudo);
+document.getElementById('zreset').addEventListener('click',camReset);
+window.__cam=CAM;window.__camZoomEm=camZoomEm;window.__camReset=camReset;window.__camVerTudo=camVerTudo;
+
+/* ===== v59 estados reais (prévia local, sem publicar) =====
+   Fonte: aba Status do espelho público sanitizado (só leitura por link).
+   A planilha oficial privada e o ID dela NÃO entram neste código.
+   Colunas lidas: IA | Status | (Tarefa curta ignorada) | Progresso % |
+   Última atividade | Atualizado por | Sincronizado em | Alvo (opcional,
+   ainda não existe na aba; se a Nya/equipe adicionar, delegando/revisando
+   anda até a mesa do alvo).
+   Validade (regra histórica da Fase 3): status ativo 3 h;
+   concluído/ociosa/livre 24 h. Linha vencida ou ausente = aguardando
+   com plaquinha "sem dado". Nenhuma linha válida = demonstração rotulada.
+   Busca: ao abrir + a cada 15 min só com a página aberta e visível.
+   Sem cron, sem rotina em segundo plano, custo de limite zero. */
+var ESPELHO_STATUS_URL='https://docs.google.com/spreadsheets/d/1dLAbCzjOIbIJS0BeR0hSwCGdXD63Wdvdcd4zN3adV4w/gviz/tq?tqx=out:json&sheet=Status';
+var REFRESH_MS=15*60*1000;
+var seloEl=document.getElementById('selo');
+function selo(html){if(seloEl)seloEl.innerHTML=html;}
+function semAcento(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
+var MAPA_STATUS={trabalhando:'trabalhando','em andamento':'trabalhando',delegando:'delegando',
+ revisando:'revisando',revisao:'revisando',pausa:'pausa','em pausa':'pausa',livre:'livre',
+ ociosa:'livre',ocioso:'livre',concluido:'livre',concluida:'livre',aguardando:'aguardando',
+ bloqueada:'bloqueada',bloqueado:'bloqueada'};
+function parseData(t){
+  t=String(t||'').trim();if(!t)return null;
+  var m=t.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);
+  m=t.match(/^(\d{2})\/(\d{2})\/(\d{4})[ ](\d{2}):(\d{2})/);
+  if(m)return new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5]);
+  var d=new Date(t);return isNaN(d)?null:d;
+}
+function fmtData(d){if(!d)return'?';var z=function(n){return(n<10?'0':'')+n;};
+  return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes());}
+function fmtIdade(ms){if(ms==null||isNaN(ms))return'?';var min=Math.max(0,Math.round(ms/60000));
+  if(min<60)return min+' min';var h=Math.floor(min/60);
+  if(h<48)return h+'h'+(min%60?(' '+(min%60)+'min'):'');
+  return Math.floor(h/24)+' dias';}
+function parseCSV(txt){
+  var linhas=[],linha=[],campo='',aspas=false;
+  for(var i=0;i<txt.length;i++){var ch=txt[i];
+    if(aspas){if(ch==='"'){if(txt[i+1]==='"'){campo+='"';i++;}else aspas=false;}else campo+=ch;}
+    else if(ch==='"')aspas=true;
+    else if(ch===','){linha.push(campo);campo='';}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;
+      linha.push(campo);campo='';if(linha.join('').trim())linhas.push(linha);linha=[];}
+    else campo+=ch;}
+  if(campo||linha.length){linha.push(campo);if(linha.join('').trim())linhas.push(linha);}
+  return linhas;
+}
+/* linhas: arrays CSV com cabeçalho. Devolve mapa p/ aplicarComportamento. */
+function mapaDeLinhas(linhas,agora,ignorarIdade){
+  agora=agora||new Date();
+  var cab=(linhas[0]||[]).map(semAcento);
+  var idx=function(nome){return cab.indexOf(nome);};
+  var iIA=idx('ia'),iSt=idx('status'),iAt=idx('ultima atividade'),iTar=idx('tarefa curta'),iProg=idx('progresso %'),
+      iSinc=idx('sincronizado em'),iAlvo=idx('alvo');
+  var mapa={},frescas=0,sincMax=null,ativMax=null,detalhe={};
+  PERSONAGENS.forEach(function(p){mapa[p.nome]={estado:'aguardando',rotulo:'sem dado',_real:1};});
+  linhas.slice(1).forEach(function(l){
+    var nome=String(l[iIA]||'').trim();
+    if(!mapa[nome])return;
+    var bruto=semAcento(l[iSt]),estado=MAPA_STATUS[bruto];
+    var ativ=parseData(l[iAt]),sinc=parseData(l[iSinc]);
+    if(sinc&&(!sincMax||sinc>sincMax))sincMax=sinc;
+    if(ativ&&(!ativMax||ativ>ativMax))ativMax=ativ;
+    if(!estado||!ativ)return;
+    var validadeH=(estado==='livre')?24:3;
+    var idadeMs=agora-ativ;
+    var valida=ignorarIdade||(idadeMs>=-5*60000&&idadeMs<=validadeH*3600000);
+    detalhe[nome]={bruto:bruto,estado:estado,atividade:ativ,idadeMs:idadeMs,valida:valida,tarefa:iTar>=0?String(l[iTar]||'').trim():'',progresso:iProg>=0?String(l[iProg]||'').trim():'',sincronizado:sinc};
+    if(!valida)return;
+    frescas++;
+    var alvo=iAlvo>=0?String(l[iAlvo]||'').trim():'';
+    var dado={estado:estado,_real:1};
+    if((estado==='delegando'||estado==='revisando')&&mapa[alvo]&&alvo!==nome)dado.alvo=alvo;
+    mapa[nome]=dado;
+  });
+  return{mapa:mapa,frescas:frescas,sincronizadoEm:sincMax,ultimaAtividade:ativMax,detalhe:detalhe};
+}
+/* Amostra do dado REAL lido em 28/12/2026 às 16:00 via conector Sheets
+   (aba Status do espelho). Serve só de prova com ?amostra=real: o dado
+   está velho (sincronizado 17/12 01:12) e NÃO é aplicado como ao vivo. */
+var AMOSTRA_REAL_CSV=[
+ 'IA,Status,Tarefa curta,Progresso %,Última atividade,Atualizado por,Sincronizado em',
+ 'Ru,trabalhando,,75,2026-12-16 15:31,Ru,2026-12-17 01:12',
+ 'Jarvis,trabalhando,,75,2026-12-16 14:41,Jarvis,2026-12-17 01:12',
+ 'Nya,trabalhando,,75,2026-12-16 15:59,Nya,2026-12-17 01:12',
+ 'Tia,trabalhando,,25,2026-12-16 17:36,Tia,2026-12-17 01:12',
+ 'Flora,concluido,,100,2026-12-16 12:34,Flora,2026-12-17 01:12',
+ 'Ann,trabalhando,,75,2026-12-16 15:34,Ann,2026-12-17 01:12',
+ 'Yaa,trabalhando,,75,2026-12-16 16:50,Yaa,2026-12-17 01:12',
+ 'Hakuren,trabalhando,,75,2026-12-16 15:34,Hakuren,2026-12-17 01:12',
+ 'Last,trabalhando,,75,2026-12-16 16:52,Last,2026-12-17 01:12',
+ 'Ria,trabalhando,,75,2026-12-16 16:46,Ria,2026-12-17 01:12'].join('\n');
+var ultimaBusca=0;
+var DADOS_MENU={status:{},limites:{},tarefas:[],sincStatus:null,sincLimites:null,sincTarefas:null,erroLimites:'',erroTarefas:''};
+function aplicarResultado(res,agora,rotuloExtra){
+  DADOS_MENU.status=res.detalhe||{};DADOS_MENU.sincStatus=res.sincronizadoEm;
+  if(res.frescas>0){
+    aplicarComportamento(res.mapa);
+    selo('<b>estados reais</b> · '+res.frescas+' de 13 com dado válido · sincronizado em '+
+      fmtData(res.sincronizadoEm)+' (há '+fmtIdade(agora-res.sincronizadoEm)+')'+(rotuloExtra||''));
+  }else{
+    aplicarComportamento(DADOS_ESTATICOS);
+    selo('<b>demonstração</b> · dado real velho: sincronizado em '+fmtData(res.sincronizadoEm)+
+      ' (há '+fmtIdade(agora-res.sincronizadoEm)+'), última atividade '+fmtData(res.ultimaAtividade)+
+      ' — ninguém escreve o Status desde então');
+  }
+}
+/* mesma rota provada na página antiga (Fase 2/3): gviz out:json */
+function linhasDeGviz(txt){
+  var ini=txt.indexOf('{'),fim=txt.lastIndexOf('}');
+  if(ini<0||fim<=ini)throw new Error('resposta inesperada do espelho');
+  var dados=JSON.parse(txt.slice(ini,fim+1));
+  if(!dados||dados.status!=='ok'||!dados.table)throw new Error('espelho sem tabela Status');
+  var linhas=[dados.table.cols.map(function(c){return c.label||'';})];
+  (dados.table.rows||[]).forEach(function(r){
+    linhas.push((r.c||[]).map(function(cel){
+      if(!cel)return '';
+      return cel.f!=null?String(cel.f):(cel.v!=null?String(cel.v):'');
+    }));
+  });
+  return linhas;
+}
+function buscarAbaMenu(aba){
+  return fetch('https://docs.google.com/spreadsheets/d/1dLAbCzjOIbIJS0BeR0hSwCGdXD63Wdvdcd4zN3adV4w/gviz/tq?tqx=out:json&sheet='+aba+'&_='+Date.now(),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
+    .then(linhasDeGviz);
+}
+function guardarLimites(linhas){
+  var cab=(linhas[0]||[]).map(semAcento),idx=function(n){return cab.indexOf(n);};
+  var iIA=idx('ia'),iLivre=idx('% livre'),iReset=idx('reset'),iUlt=idx('ultima atualizacao'),iSinc=idx('sincronizado em');
+  DADOS_MENU.limites={};DADOS_MENU.erroLimites='';
+  linhas.slice(1).forEach(function(l){
+    var nome=String(l[iIA]||'').trim();if(!nome)return;
+    var sinc=iSinc>=0?parseData(l[iSinc]):null;
+    if(sinc&&(!DADOS_MENU.sincLimites||sinc>DADOS_MENU.sincLimites))DADOS_MENU.sincLimites=sinc;
+    DADOS_MENU.limites[nome]={livre:String(l[iLivre]||'').trim(),reset:parseData(l[iReset]),
+      resetTexto:String(l[iReset]||'').trim(),atualizado:parseData(l[iUlt])};
+  });
+}
+function guardarTarefas(linhas){
+  var cab=(linhas[0]||[]).map(semAcento),idx=function(n){return cab.indexOf(n);};
+  var iT=idx('titulo'),iEx=idx('executor'),iSt=idx('status'),iFalta=idx('o que falta'),
+      iVez=idx('vez de'),iProg=idx('progresso %'),iSinc=idx('sincronizado em');
+  DADOS_MENU.tarefas=[];DADOS_MENU.erroTarefas='';
+  linhas.slice(1).forEach(function(l){
+    var sinc=iSinc>=0?parseData(l[iSinc]):null;
+    if(sinc&&(!DADOS_MENU.sincTarefas||sinc>DADOS_MENU.sincTarefas))DADOS_MENU.sincTarefas=sinc;
+    DADOS_MENU.tarefas.push({titulo:String(l[iT]||'').trim(),executor:String(l[iEx]||'').trim(),
+      status:String(l[iSt]||'').trim(),falta:String(l[iFalta]||'').trim(),
+      vez:String(l[iVez]||'').trim(),progresso:String(l[iProg]||'').trim()});
+  });
+}
+function buscarMenuDados(){
+  buscarAbaMenu('Limites').then(guardarLimites)
+    .catch(function(e){DADOS_MENU.erroLimites=String(e&&e.message||e);})
+    .then(function(){if(window.__selecionado)renderMenu();});
+  buscarAbaMenu('Tarefas').then(guardarTarefas)
+    .catch(function(e){DADOS_MENU.erroTarefas=String(e&&e.message||e);})
+    .then(function(){if(window.__selecionado)renderMenu();});
+}
+function buscarEstados(){
+  ultimaBusca=Date.now();buscarMenuDados();
+  var ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},15000):null;
+  return fetch(ESPELHO_STATUS_URL+'&_='+ultimaBusca,
+      {cache:'no-store',signal:ctrl?ctrl.signal:undefined})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
+    .then(function(txt){
+      if(timer)clearTimeout(timer);
+      var agora=new Date();
+      aplicarResultado(mapaDeLinhas(linhasDeGviz(txt),agora,false),agora,'');
+    })
+    .catch(function(e){
+      aplicarComportamento(DADOS_ESTATICOS);
+      selo('<b>demonstração</b> · não consegui ler o espelho público ('+
+        String(e&&e.message||e)+') — tentando de novo em 15 min com a página aberta');
+    });
+}
+
+/* ===== v60 menu do personagem (prévia local, sem publicar) =====
+   Clique/toque sem arrastar abre o cartão: estado na sala, fazendo
+   agora (aba Status), limite semanal (aba Limites) e tarefas (aba
+   Tarefas), tudo do espelho público sanitizado, com data e idade.
+   Dado velho é rotulado vencido; sem linha é "sem dado", nunca
+   inventado. A Fila de Produção do mangá não é pública, então não
+   entra aqui. */
+function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){
+  return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function personagemEm(sx,sy){
+  var m=telaParaMundo(sx,sy),melhor=null;
+  PERSONAGENS.forEach(function(p){
+    if(Math.abs(m.x-p.x)<=72&&m.y>=p.y-200&&m.y<=p.y+8)
+      if(!melhor||p.y>melhor.y)melhor=p;
+  });
+  return melhor;
+}
+function clicarNaSala(sx,sy){
+  var p=personagemEm(sx,sy);
+  if(p)abrirMenu(p);else fecharMenu();
+}
+function abrirMenu(p){window.__selecionado=p;renderMenu();}
+function fecharMenu(){window.__selecionado=null;
+  var el=document.getElementById('menu');el.classList.remove('aberto');el.innerHTML='';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')fecharMenu();});
+setInterval(function(){if(window.__selecionado)renderMenu(true);},2000);
+/* v61: cartão estilo Stardew Valley — retrato aprovado, sprite idle
+   animado, plaquinha de madeira, energia do limite e missões.
+   Dado continua o mesmo do espelho; velho é rotulado, sem inventar. */
+var CARGOS_MENU={Ru:'Coordenadora de Projetos e Operações',Jarvis:'Mordomo-chefe e coordenador',
+ Nya:'Orquestradora e revisora-chefe',Tia:'Especialista de Produção, Arquivo e Continuidade',
+ Flora:'Mantenedora técnica do Escritório Virtual e de mídia',
+ Hakuren:'Professora-chefe de Registros, Revisão e Documentação',
+ Last:'Assistente de Projetos Criativos e Registros',Ria:'Analista de Operações e Controle Interno',
+ Ann:'Executora',Yaa:'Executora',Tohru:'Revisão de vídeo',Hirako:'YouTube',Rize:'Vídeos verticais'};
+var SEM_RETRATO={Hirako:1,Rize:1}; /* sem retrato aprovado: sprite provisório rotulado */
+var CACHE_IMG_MENU={};
+function imgMenu(caminho){
+  if(CACHE_IMG_MENU[caminho]!=null)
+    return CACHE_IMG_MENU[caminho]==='carregando'?'':CACHE_IMG_MENU[caminho];
+  CACHE_IMG_MENU[caminho]='carregando';
+  fetch(caminho.replace(/\.webp$/,'.b64.txt')).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+    .then(function(t){CACHE_IMG_MENU[caminho]='data:image/webp;base64,'+t.trim();
+      if(window.__selecionado)renderMenu(true);})
+    .catch(function(){CACHE_IMG_MENU[caminho]=caminho;
+      if(window.__selecionado)renderMenu(true);});
+  return '';
+}
+/* pré-carrega retratos p/ o cartão abrir já com avatar */
+setTimeout(function(){Object.keys(SPRITES).forEach(function(n){
+  imgMenu('sprites/retrato-'+n.toLowerCase()+'.webp');});},1500);
+function corEstado(estado){
+  return {trabalhando:'#43b84f',delegando:'#3a7bd5',revisando:'#3a7bd5',pausa:'#f0a832',
+   livre:'#7ec850',aguardando:'#e8c33a',bloqueada:'#e05236'}[estado]||'#b9a06a';}
+function iconeMenu(tipo){
+  var c='#8a5a2b';
+  if(tipo==='missao')return '<svg width="17" height="17" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2.4L12 21l-3-2.4L6 21z" fill="#ffe9b8" stroke="'+c+'" stroke-width="2"/><path d="M9 8h6M9 12h6" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/></svg>';
+  if(tipo==='energia')return '<svg width="17" height="17" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#ffd76a" stroke="'+c+'" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  return '<svg width="17" height="17" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2" fill="#ffe9b8" stroke="'+c+'" stroke-width="2"/><path d="M9 10h6M9 14h6M9 18h4" stroke="'+c+'" stroke-width="2" stroke-linecap="round"/></svg>';}
+function coracoes(estado){
+  var cheios={trabalhando:5,delegando:4,revisando:4,pausa:3,livre:5,aguardando:2,bloqueada:1}[estado];
+  if(cheios==null)cheios=2;var h='';
+  for(var i=0;i<5;i++)
+    h+='<svg width="16" height="15" viewBox="0 0 24 22"><path d="M12 20C6 15.5 2.5 12 2.5 7.8 2.5 4.6 5 2.5 7.7 2.5c1.8 0 3.4 1 4.3 2.4.9-1.4 2.5-2.4 4.3-2.4C19 2.5 21.5 4.6 21.5 7.8c0 4.2-3.5 7.7-9.5 12.2z" fill="'+(i<cheios?'#e0526e':'#e3d3ac')+'" stroke="#8a4b3a" stroke-width="1.6"/></svg>';
+  return h;}
+function renderMenu(manterScroll){
+  var p=window.__selecionado,el=document.getElementById('menu');
+  if(!p||!el)return;
+  var scroll=manterScroll?el.scrollTop:0,agora=new Date(),h='';
+  var chave=p.nome.toLowerCase();
+  var retrato=imgMenu('sprites/retrato-'+chave+'.webp');
+  var idle=imgMenu('sprites/idle-'+chave+'.webp');
+  h+='<button class="fechar" aria-label="Fechar" onclick="fecharMenu()">✕</button>';
+  h+='<div class="plaque"><h2>'+escHtml(p.nome)+'</h2>'+
+     (CARGOS_MENU[p.nome]?'<div class="cargo">'+escHtml(CARGOS_MENU[p.nome])+'</div>':'')+'</div>';
+  h+='<div class="topo"><div class="retrato">'+
+     (retrato?'<img alt="Retrato de '+escHtml(p.nome)+'" src="'+retrato+'">':'')+
+     (idle?'<div class="sprite" style="background-image:url('+idle+')"></div>':'')+
+     (SEM_RETRATO[p.nome]?'<div class="semretrato">sprite provisório</div>':'')+'</div>';
+  h+='<div class="resumo"><span class="estado"><i style="background:'+corEstado(p.estado)+'"></i>'+
+     escHtml(p.rotulo)+'</span>';
+  h+='<div class="onde">na sala: '+escHtml(p.onde)+(p.andando?' · andando':'')+'</div>';
+  h+='<div class="coracao" title="ânimo na sala">'+coracoes(p.estado)+'</div></div></div>';
+  /* fazendo agora */
+  h+='<section><h3>'+iconeMenu('missao')+'Fazendo agora</h3>';
+  var st=DADOS_MENU.status[p.nome];
+  if(st){
+    h+='<div class="tarefaAtual">'+escHtml(st.tarefa||st.bruto||'sem tarefa curta registrada')+
+       (st.progresso?' · '+escHtml(st.progresso)+'%':'')+'</div>';
+    h+='<div class="meta '+(st.valida?'':'vencido')+'">'+
+       (st.valida?'dado válido':'dado vencido')+' · última atividade '+
+       fmtData(st.atividade)+' (há '+fmtIdade(agora-st.atividade)+')</div>';
+  }else h+='<div class="meta">sem dado no Status do espelho</div>';
+  h+='</section>';
+  /* limite semanal como energia */
+  h+='<section><h3>'+iconeMenu('energia')+'Energia da semana</h3>';
+  var lim=DADOS_MENU.limites[p.nome];
+  if(lim){
+    var livreNum=parseFloat(String(lim.livre).replace('%','').replace(',','.'));
+    var vencido=(lim.reset&&lim.reset<agora)||(lim.atualizado&&(agora-lim.atualizado)>36*3600000);
+    if(!isNaN(livreNum)){
+      var classe=livreNum<=15?'critica':(livreNum<=40?'baixa':'');
+      h+='<div class="energia"><div class="barra '+classe+'"><i style="width:'+
+         Math.max(0,Math.min(100,livreNum))+'%"></i></div>'+
+         '<div class="pct">'+escHtml(lim.livre)+'</div></div>';
+    }
+    h+='<div class="meta">'+escHtml(lim.livre||'?')+' livre'+
+       (lim.resetTexto?' · reset '+escHtml(lim.resetTexto):'')+'</div>';
+    h+='<div class="meta '+(vencido?'vencido':'')+'">'+
+       (vencido?'dado vencido':'atualizado')+
+       (lim.atualizado?' · registrado '+fmtData(lim.atualizado)+
+         ' (há '+fmtIdade(agora-lim.atualizado)+')':'')+'</div>';
+  }else if(DADOS_MENU.erroLimites)
+    h+='<div class="meta">não consegui ler a aba Limites ('+escHtml(DADOS_MENU.erroLimites)+')</div>';
+  else h+='<div class="meta">sem dado na aba Limites do espelho</div>';
+  h+='</section>';
+  /* tarefas como missões */
+  h+='<section><h3>'+iconeMenu('lista')+'Missões na fila</h3>';
+  var minhas=DADOS_MENU.tarefas.filter(function(t){
+    return t.executor===p.nome||t.vez===p.nome;});
+  if(minhas.length){
+    h+='<ul>'+minhas.map(function(t){
+      var stt=semAcento(t.status);
+      var selo=/conclu/.test(stt)?'feita':(/andamento|fazendo/.test(stt)?'andando':'');
+      return '<li><b>'+escHtml(t.titulo)+'</b>'+
+        (t.status?'<span class="seloStatus '+selo+'">'+escHtml(t.status)+'</span>':'')+
+        (t.vez===p.nome?'<span class="seloStatus vez">vez dela</span>':'')+
+        '<div class="meta">'+(t.progresso?'progresso '+escHtml(t.progresso)+'%':'')+
+        (t.falta?(t.progresso?' · ':'')+'falta: '+escHtml(t.falta):'')+'</div></li>';
+    }).join('')+'</ul>';
+  }else if(DADOS_MENU.erroTarefas)
+    h+='<div class="meta">não consegui ler a aba Tarefas ('+escHtml(DADOS_MENU.erroTarefas)+')</div>';
+  else if(DADOS_MENU.tarefas.length)
+    h+='<div class="meta">nenhuma missão dela na aba Tarefas do espelho</div>';
+  else h+='<div class="meta">carregando missões…</div>';
+  if(DADOS_MENU.sincTarefas)
+    h+='<div class="meta '+((agora-DADOS_MENU.sincTarefas)>36*3600000?'vencido':'')+
+       '">missões sincronizadas em '+fmtData(DADOS_MENU.sincTarefas)+
+       ' (há '+fmtIdade(agora-DADOS_MENU.sincTarefas)+')</div>';
+  h+='</section>';
+  h+='<div class="rodape">Fila de Produção do mangá não é pública: não entra aqui.</div>';
+  el.innerHTML=h;el.classList.add('aberto');el.scrollTop=scroll;
+}
+window.__abrirMenuNome=function(nome){
+  var p=PERSONAGENS.filter(function(q){return q.nome===nome;})[0];
+  if(p)abrirMenu(p);return !!p;};
+
+var params59=new URLSearchParams(location.search);
 aplicarComportamento(DADOS_ESTATICOS);
+if(params59.get('menu'))setTimeout(function(){window.__abrirMenuNome(params59.get('menu'));},400);
+selo('<b>demonstração</b> · buscando estados reais…');
+if(params59.get('amostra')==='real'){
+  var agoraAmostra=new Date();
+  var resAmostra=mapaDeLinhas(parseCSV(AMOSTRA_REAL_CSV),agoraAmostra,true);
+  aplicarComportamento(resAmostra.mapa);
+  DADOS_MENU.status=resAmostra.detalhe||{};DADOS_MENU.sincStatus=resAmostra.sincronizadoEm;
+  buscarMenuDados();
+  selo('<b>amostra do dado real</b> lido em 28/12 16:00 · sincronizado em '+
+    fmtData(resAmostra.sincronizadoEm)+' (há '+fmtIdade(agoraAmostra-resAmostra.sincronizadoEm)+
+    ') — prova do mapeamento, não é ao vivo');
+}else if(params59.get('demo')==='1'||params59.get('sim')){
+  buscarMenuDados();
+  selo('<b>demonstração</b> · estados de exemplo (busca real desligada neste modo)');
+}else{
+  buscarEstados();
+  setInterval(function(){
+    if(document.visibilityState==='visible')buscarEstados();
+  },REFRESH_MS);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'&&Date.now()-ultimaBusca>=REFRESH_MS)buscarEstados();
+  });
+}
+window.__salaV59={buscarEstados:buscarEstados,mapaDeLinhas:mapaDeLinhas,parseCSV:parseCSV,linhasDeGviz:linhasDeGviz,
+  mapaAtual:function(){return MAPA_ATUAL;},AMOSTRA_REAL_CSV:AMOSTRA_REAL_CSV};
+
 window.__salaV51={personagens:PERSONAGENS,aplicarComportamento:aplicarComportamento,
   MESAS:MESAS,LAZER:LAZER,SOLIDOS:SOLIDOS,dentroSolido:dentroSolido,
   mover:mover,desenhar:desenhar,profundidadeEm:profundidadeEm,DADOS_ESTATICOS:DADOS_ESTATICOS};
@@ -816,6 +1379,8 @@ if(prova==='atras'){
 }
 /* modo simulação determinística p/ conferência: ?sim=segundos */
 var sim=new URLSearchParams(location.search).get('sim');
+var _menuParam=new URLSearchParams(location.search).get('menu');
+if(_menuParam)window.addEventListener('load',function(){window.__abrirMenuNome(_menuParam);});
 if(sim){
   window.addEventListener('load',function(){
   var total=parseFloat(sim)*1000,viol=0,amostras=0,detalhe=[],sobreMax=0;
