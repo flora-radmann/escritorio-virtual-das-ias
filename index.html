@@ -1189,7 +1189,7 @@ function imgMenu(caminho){
 }
 /* pré-carrega retratos p/ o cartão abrir já com avatar */
 setTimeout(function(){Object.keys(SPRITES).forEach(function(n){
-  imgMenu('sprites/retrato-'+n.toLowerCase()+'.webp');});},1500);
+  imgMenu('sprites/retrato-'+n.toLowerCase()+'-v62.webp');});},1500);
 function corEstado(estado){
   return {trabalhando:'#43b84f',delegando:'#3a7bd5',revisando:'#3a7bd5',pausa:'#f0a832',
    livre:'#7ec850',aguardando:'#e8c33a',bloqueada:'#e05236'}[estado]||'#b9a06a';}
@@ -1209,15 +1209,14 @@ function renderMenu(manterScroll){
   if(!p||!el)return;
   var scroll=manterScroll?el.scrollTop:0,agora=new Date(),h='';
   var chave=p.nome.toLowerCase();
-  var retrato=imgMenu('sprites/retrato-'+chave+'.webp');
+  var retrato=imgMenu('sprites/retrato-'+chave+'-v62.webp');
   var idle=imgMenu('sprites/idle-'+chave+'.webp');
   h+='<button class="fechar" aria-label="Fechar" onclick="fecharMenu()">✕</button>';
   h+='<div class="plaque"><h2>'+escHtml(p.nome)+'</h2>'+
      (CARGOS_MENU[p.nome]?'<div class="cargo">'+escHtml(CARGOS_MENU[p.nome])+'</div>':'')+'</div>';
   h+='<div class="topo"><div class="retrato">'+
      (retrato?'<img alt="Retrato de '+escHtml(p.nome)+'" src="'+retrato+'">':'')+
-     (idle?'<div class="sprite" style="background-image:url('+idle+')"></div>':'')+
-     (SEM_RETRATO[p.nome]?'<div class="semretrato">sprite provisório</div>':'')+'</div>';
+     '</div>';
   h+='<div class="resumo"><span class="estado"><i style="background:'+corEstado(p.estado)+'"></i>'+
      escHtml(p.rotulo)+'</span>';
   h+='<div class="onde">na sala: '+escHtml(p.onde)+(p.andando?' · andando':'')+'</div>';
