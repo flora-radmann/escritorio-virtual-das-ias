@@ -104,7 +104,7 @@
 </style>
 </head><body>
 <div id="selo" role="status">estados: carregando…</div>
-<aside id="menu" aria-live="polite"></aside><div id="zoomctl"><button id="zmenos" aria-label="Diminuir zoom">−</button><button id="zmais" aria-label="Aumentar zoom">+</button><button id="ztudo" class="texto">Ver tudo</button><button id="zreset" class="texto" aria-label="Voltar ao zoom inicial">Reset</button></div><div id="dica">Toque num personagem · arraste com o dedo para navegar · pinça/roda para zoom</div><canvas id="sala" width="1792" height="1344" aria-label="Sala pixel art do escritório virtual com as dez IAs e Tohru, Hirako e Rize provisórios"></canvas>
+<aside id="menu" aria-live="polite"></aside><div id="zoomctl"><button id="zmenos" aria-label="Diminuir zoom">−</button><button id="zmais" aria-label="Aumentar zoom">+</button><button id="ztudo" class="texto">Ver tudo</button><button id="zreset" class="texto" aria-label="Voltar ao zoom inicial">Reset</button></div><div id="dica">Toque num personagem · arraste com o dedo para navegar · pinça/roda para zoom</div><canvas id="sala" width="1792" height="1344" aria-label="Sala pixel art do escritório virtual com as dez IAs e Tohru, Hirako e Rize provisórios e Raasa fiel à referência do anime"></canvas>
 <script>
 'use strict';
 /* v3 2026-12-23 — montagem refeita do zero sobre a sala pixel aprovada.
@@ -148,10 +148,10 @@ function profundidadeEm(x,y){
   return PROF[y*1792+x];
 }
 var BG=imgSprite('sprites/fundo-v58.webp');
-var SPRITES={"Ru": {"quadros": [6, 6, 6], "faseIdle": 9.1, "mesa": 0, "img": "sprites/andar-ru.webp", "idle": "sprites/idle-ru.webp"}, "Jarvis": {"quadros": [6, 6, 6], "faseIdle": 10.6, "mesa": 1, "img": "sprites/andar-jarvis.webp", "idle": "sprites/idle-jarvis.webp"}, "Nya": {"quadros": [6, 6, 6], "faseIdle": 12.1, "mesa": 2, "img": "sprites/andar-nya.webp", "idle": "sprites/idle-nya.webp"}, "Tia": {"quadros": [6, 6, 4], "faseIdle": 13.6, "mesa": 3, "img": "sprites/andar-tia.webp", "idle": "sprites/idle-tia.webp"}, "Flora": {"quadros": [11, 11, 12], "faseIdle": 0, "mesa": 4, "img": "sprites/andar-flora.webp", "idle": "sprites/idle-flora.webp"}, "Ann": {"quadros": [10, 11, 8], "faseIdle": 1.7, "mesa": 5, "img": "sprites/andar-ann.webp", "idle": "sprites/idle-ann.webp"}, "Yaa": {"quadros": [9, 9, 10], "faseIdle": 3.1, "mesa": 6, "img": "sprites/andar-yaa.webp", "idle": "sprites/idle-yaa.webp"}, "Hakuren": {"quadros": [7, 7, 6], "faseIdle": 4.6, "mesa": 7, "img": "sprites/andar-hakuren.webp", "idle": "sprites/idle-hakuren.webp"}, "Last": {"quadros": [9, 9, 9], "faseIdle": 6.1, "mesa": 8, "img": "sprites/andar-last.webp", "idle": "sprites/idle-last.webp"}, "Ria": {"quadros": [8, 8, 8], "faseIdle": 7.6, "mesa": 9, "img": "sprites/andar-ria.webp", "idle": "sprites/idle-ria.webp"}, "Tohru": {"quadros": [4, 4, 4], "faseIdle": 15.1, "mesa": -1, "img": "sprites/andar-tohru.webp", "idle": "sprites/idle-tohru.webp"}, "Hirako": {"quadros": [4, 4, 4], "faseIdle": 16.6, "mesa": -1, "img": "sprites/andar-hirako.webp", "idle": "sprites/idle-hirako.webp"}, "Rize": {"quadros": [4, 4, 4], "faseIdle": 18.1, "mesa": -1, "img": "sprites/andar-rize.webp", "idle": "sprites/idle-rize.webp"}};
-var CAFE_FOLHAS={Ru:imgSprite('sprites/cafe-ru.webp'),Jarvis:imgSprite('sprites/cafe-jarvis.webp'),Nya:imgSprite('sprites/cafe-nya.webp'),Tia:imgSprite('sprites/cafe-tia.webp'),Flora:imgSprite('sprites/cafe-flora.webp'),Ann:imgSprite('sprites/cafe-ann.webp'),Yaa:imgSprite('sprites/cafe-yaa.webp'),Hakuren:imgSprite('sprites/cafe-hakuren.webp'),Last:imgSprite('sprites/cafe-last.webp'),Ria:imgSprite('sprites/cafe-ria.webp'),Tohru:imgSprite('sprites/cafe-tohru.webp'),Hirako:imgSprite('sprites/cafe-hirako.webp'),Rize:imgSprite('sprites/cafe-rize.webp')};
+var SPRITES={"Ru": {"quadros": [6, 6, 6], "faseIdle": 9.1, "mesa": 0, "img": "sprites/andar-ru.webp", "idle": "sprites/idle-ru.webp"}, "Jarvis": {"quadros": [6, 6, 6], "faseIdle": 10.6, "mesa": 1, "img": "sprites/andar-jarvis.webp", "idle": "sprites/idle-jarvis.webp"}, "Nya": {"quadros": [6, 6, 6], "faseIdle": 12.1, "mesa": 2, "img": "sprites/andar-nya.webp", "idle": "sprites/idle-nya.webp"}, "Tia": {"quadros": [6, 6, 4], "faseIdle": 13.6, "mesa": 3, "img": "sprites/andar-tia.webp", "idle": "sprites/idle-tia.webp"}, "Flora": {"quadros": [11, 11, 12], "faseIdle": 0, "mesa": 4, "img": "sprites/andar-flora.webp", "idle": "sprites/idle-flora.webp"}, "Ann": {"quadros": [10, 11, 8], "faseIdle": 1.7, "mesa": 5, "img": "sprites/andar-ann.webp", "idle": "sprites/idle-ann.webp"}, "Yaa": {"quadros": [9, 9, 10], "faseIdle": 3.1, "mesa": 6, "img": "sprites/andar-yaa.webp", "idle": "sprites/idle-yaa.webp"}, "Hakuren": {"quadros": [7, 7, 6], "faseIdle": 4.6, "mesa": 7, "img": "sprites/andar-hakuren.webp", "idle": "sprites/idle-hakuren.webp"}, "Last": {"quadros": [9, 9, 9], "faseIdle": 6.1, "mesa": 8, "img": "sprites/andar-last.webp", "idle": "sprites/idle-last.webp"}, "Ria": {"quadros": [8, 8, 8], "faseIdle": 7.6, "mesa": 9, "img": "sprites/andar-ria.webp", "idle": "sprites/idle-ria.webp"}, "Tohru": {"quadros": [4, 4, 4], "faseIdle": 15.1, "mesa": -1, "img": "sprites/andar-tohru.webp", "idle": "sprites/idle-tohru.webp"}, "Hirako": {"quadros": [4, 4, 4], "faseIdle": 16.6, "mesa": -1, "img": "sprites/andar-hirako.webp", "idle": "sprites/idle-hirako.webp"}, "Rize": {"quadros": [4, 4, 4], "faseIdle": 18.1, "mesa": -1, "img": "sprites/andar-rize.webp", "idle": "sprites/idle-rize.webp"}, "Raasa": {"quadros": [6, 6, 6], "faseIdle": 19.6, "mesa": -1, "img": "sprites/andar-raasa-v65.webp", "idle": "sprites/idle-raasa-v64.webp"}};
+var CAFE_FOLHAS={Ru:imgSprite('sprites/cafe-ru.webp'),Jarvis:imgSprite('sprites/cafe-jarvis.webp'),Nya:imgSprite('sprites/cafe-nya.webp'),Tia:imgSprite('sprites/cafe-tia.webp'),Flora:imgSprite('sprites/cafe-flora.webp'),Ann:imgSprite('sprites/cafe-ann.webp'),Yaa:imgSprite('sprites/cafe-yaa.webp'),Hakuren:imgSprite('sprites/cafe-hakuren.webp'),Last:imgSprite('sprites/cafe-last.webp'),Ria:imgSprite('sprites/cafe-ria.webp'),Tohru:imgSprite('sprites/cafe-tohru.webp'),Hirako:imgSprite('sprites/cafe-hirako.webp'),Rize:imgSprite('sprites/cafe-rize.webp'),Raasa:imgSprite('sprites/cafe-raasa-v64.webp')};
 /* v31: lounge sentado relaxando nos 13 (chefe aprovou Tia 2026-12-25) */
-var LOUNGE_FOLHAS={Ru:imgSprite('sprites/lounge-ru.webp'),Jarvis:imgSprite('sprites/lounge-jarvis.webp'),Nya:imgSprite('sprites/lounge-nya.webp'),Tia:imgSprite('sprites/lounge-tia.webp'),Flora:imgSprite('sprites/lounge-flora.webp'),Ann:imgSprite('sprites/lounge-ann.webp'),Yaa:imgSprite('sprites/lounge-yaa.webp'),Hakuren:imgSprite('sprites/lounge-hakuren.webp'),Last:imgSprite('sprites/lounge-last.webp'),Ria:imgSprite('sprites/lounge-ria.webp'),Tohru:imgSprite('sprites/lounge-tohru.webp'),Hirako:imgSprite('sprites/lounge-hirako.webp'),Rize:imgSprite('sprites/lounge-rize.webp')};
+var LOUNGE_FOLHAS={Ru:imgSprite('sprites/lounge-ru.webp'),Jarvis:imgSprite('sprites/lounge-jarvis.webp'),Nya:imgSprite('sprites/lounge-nya.webp'),Tia:imgSprite('sprites/lounge-tia.webp'),Flora:imgSprite('sprites/lounge-flora.webp'),Ann:imgSprite('sprites/lounge-ann.webp'),Yaa:imgSprite('sprites/lounge-yaa.webp'),Hakuren:imgSprite('sprites/lounge-hakuren.webp'),Last:imgSprite('sprites/lounge-last.webp'),Ria:imgSprite('sprites/lounge-ria.webp'),Tohru:imgSprite('sprites/lounge-tohru.webp'),Hirako:imgSprite('sprites/lounge-hirako.webp'),Rize:imgSprite('sprites/lounge-rize.webp'),Raasa:imgSprite('sprites/lounge-raasa-v64.webp')};
 /* v32 previa: pingue-pongue com raquete, so Hirako por enquanto */
 /* v33: pingue um de cada lado (mesa leste-oeste, rede no meio):
    Hirako oeste com a vermelha, Ria leste com a azul. Ao chegar,
@@ -222,7 +222,7 @@ function desenharPingue(agora){
    Tela reage no mesmo ritmo: brilho do invasor rosa + pixels do
    jogo andando dentro da tela, flash ao comemorar. Jogos/mesa
    quadrada pulados: mesa so cenario, Hirako fica no pingue. */
-var FLIPERAMA_FOLHAS={Ru:imgSprite('sprites/fliperama-ru.webp'),Jarvis:imgSprite('sprites/fliperama-jarvis.webp'),Nya:imgSprite('sprites/fliperama-nya.webp'),Tia:imgSprite('sprites/fliperama-tia.webp'),Flora:imgSprite('sprites/fliperama-flora.webp'),Ann:imgSprite('sprites/fliperama-ann.webp'),Yaa:imgSprite('sprites/fliperama-yaa.webp'),Hakuren:imgSprite('sprites/fliperama-hakuren.webp'),Last:imgSprite('sprites/fliperama-last.webp'),Ria:imgSprite('sprites/fliperama-ria.webp'),Tohru:imgSprite('sprites/fliperama-tohru.webp'),Hirako:imgSprite('sprites/fliperama-hirako.webp'),Rize:imgSprite('sprites/fliperama-rize.webp')};
+var FLIPERAMA_FOLHAS={Ru:imgSprite('sprites/fliperama-ru.webp'),Jarvis:imgSprite('sprites/fliperama-jarvis.webp'),Nya:imgSprite('sprites/fliperama-nya.webp'),Tia:imgSprite('sprites/fliperama-tia.webp'),Flora:imgSprite('sprites/fliperama-flora.webp'),Ann:imgSprite('sprites/fliperama-ann.webp'),Yaa:imgSprite('sprites/fliperama-yaa.webp'),Hakuren:imgSprite('sprites/fliperama-hakuren.webp'),Last:imgSprite('sprites/fliperama-last.webp'),Ria:imgSprite('sprites/fliperama-ria.webp'),Tohru:imgSprite('sprites/fliperama-tohru.webp'),Hirako:imgSprite('sprites/fliperama-hirako.webp'),Rize:imgSprite('sprites/fliperama-rize.webp'),Raasa:imgSprite('sprites/fliperama-raasa-v64.webp')};
 var SEQ_FLIP=[0,1,2,1,0,1,2,3];
 function quadroFliperama(agora){return SEQ_FLIP[Math.floor(agora/450)%8];}
 function desenharTelaFliperama(agora){
@@ -273,6 +273,7 @@ REDE_FOLHAS['Ria']=imgSprite('sprites/rede-ria.webp');
 REDE_FOLHAS['Tohru']=imgSprite('sprites/rede-tohru.webp');
 REDE_FOLHAS['Hirako']=imgSprite('sprites/rede-hirako.webp');
 REDE_FOLHAS['Rize']=imgSprite('sprites/rede-rize.webp');
+REDE_FOLHAS['Raasa']=imgSprite('sprites/rede-raasa-v64.webp');
 var SEQ_REDE=[0,1,2,3,2,1];
 function quadroRede(agora){return SEQ_REDE[Math.floor(agora/1400)%6];}
 function balancoRede(agora){
@@ -287,7 +288,7 @@ function balancoRede(agora){
    (dir esquerda), 2a oeste (dir direita), 3a+ espera na propria
    mesa e alterna o lado. Balaozinho de tres pontinhos do lado
    oposto ao alvo, sem texto. Conversa de 16s p/ ler. */
-var CONVERSANDO_FOLHAS={Ru:imgSprite('sprites/conversando-ru.webp'),Jarvis:imgSprite('sprites/conversando-jarvis.webp'),Nya:imgSprite('sprites/conversando-nya.webp'),Tia:imgSprite('sprites/conversando-tia.webp'),Flora:imgSprite('sprites/conversando-flora.webp'),Ann:imgSprite('sprites/conversando-ann.webp'),Yaa:imgSprite('sprites/conversando-yaa.webp'),Hakuren:imgSprite('sprites/conversando-hakuren.webp'),Last:imgSprite('sprites/conversando-last.webp'),Ria:imgSprite('sprites/conversando-ria.webp'),Tohru:imgSprite('sprites/conversando-tohru.webp'),Hirako:imgSprite('sprites/conversando-hirako.webp'),Rize:imgSprite('sprites/conversando-rize.webp')};
+var CONVERSANDO_FOLHAS={Ru:imgSprite('sprites/conversando-ru.webp'),Jarvis:imgSprite('sprites/conversando-jarvis.webp'),Nya:imgSprite('sprites/conversando-nya.webp'),Tia:imgSprite('sprites/conversando-tia.webp'),Flora:imgSprite('sprites/conversando-flora.webp'),Ann:imgSprite('sprites/conversando-ann.webp'),Yaa:imgSprite('sprites/conversando-yaa.webp'),Hakuren:imgSprite('sprites/conversando-hakuren.webp'),Last:imgSprite('sprites/conversando-last.webp'),Ria:imgSprite('sprites/conversando-ria.webp'),Tohru:imgSprite('sprites/conversando-tohru.webp'),Hirako:imgSprite('sprites/conversando-hirako.webp'),Rize:imgSprite('sprites/conversando-rize.webp'),Raasa:imgSprite('sprites/conversando-raasa-v64.webp')};
 var SEQ_CONVERSANDO=[0,1,2,1,3,0];
 function quadroConversando(agora){return SEQ_CONVERSANDO[Math.floor(agora/700)%6];}
 var COR_ESTADO={trabalhando:'#2ecc71',delegando:'#3498db',revisando:'#3498db',pausa:'#f1c40f',livre:'#f1c40f',bloqueada:'#e74c3c',aguardando:'#f39c12'};
@@ -439,7 +440,8 @@ var DADOS_ESTATICOS={
  Yaa:{estado:'pausa'},Hakuren:{estado:'trabalhando'},Last:{estado:'revisando',alvo:'Ann'},
  Ria:{estado:'livre'},
  Tohru:{estado:'revisando',alvo:'Jarvis'},Hirako:{estado:'livre'},
- Rize:{estado:'pausa'}
+ Rize:{estado:'pausa'},
+ Raasa:{estado:'pausa'}
 };
 var MAPA_ATUAL=DADOS_ESTATICOS;
 /* v23: casas sem mesa nova + rota de ida desenhada a mao (volta e o
@@ -459,7 +461,11 @@ var EXTRA={
    caminho:[{x:1458,y:748},{x:1470,y:700},{x:1470,y:668},{x:1506,y:664},
      {x:1538,y:640},{x:1538,y:600},{x:1550,y:596},{x:1538,y:560},
      {x:1580,y:562},{x:1608,y:562}],
-   esperaDestino:8000,esperaCasa:12000}
+   esperaDestino:8000,esperaCasa:12000},
+ Raasa:{casa:{x:1650,y:562,dir:'baixo',sentado:0,onde:'café'},
+   destino:{x:1098,y:735,dir:'baixo',sentado:1,onde:'lounge'},
+   caminho:[{x:1580,y:562},{x:1538,y:600},{x:1470,y:640},{x:1380,y:668},{x:1240,y:668},{x:1140,y:700},{x:1098,y:735}],
+   esperaDestino:14000,esperaCasa:12000}
 };
 var SEM_ANDAR={}; /* provisorio por sprite; definitiva 27/12 por video */
 var PERSONAGENS=Object.keys(SPRITES).map(function(nome){
@@ -1173,7 +1179,7 @@ var CARGOS_MENU={Ru:'Coordenadora de Projetos e Operações',Jarvis:'Mordomo-che
  Flora:'Mantenedora técnica do Escritório Virtual e de mídia',
  Hakuren:'Professora-chefe de Registros, Revisão e Documentação',
  Last:'Assistente de Projetos Criativos e Registros',Ria:'Analista de Operações e Controle Interno',
- Ann:'Executora',Yaa:'Executora',Tohru:'Revisão de vídeo',Hirako:'YouTube',Rize:'Vídeos verticais'};
+ Ann:'Executora',Yaa:'Executora',Tohru:'Revisão de vídeo',Hirako:'YouTube',Rize:'Vídeos verticais',Raasa:'Alta elfa — referência do anime'};
 var SEM_RETRATO={Hirako:1,Rize:1}; /* sem retrato aprovado: sprite provisório rotulado */
 var CACHE_IMG_MENU={};
 function imgMenu(caminho){
@@ -1189,7 +1195,7 @@ function imgMenu(caminho){
 }
 /* pré-carrega retratos p/ o cartão abrir já com avatar */
 setTimeout(function(){Object.keys(SPRITES).forEach(function(n){
-  imgMenu('sprites/retrato-'+n.toLowerCase()+'-v62.webp');});},1500);
+  imgMenu(n==='Raasa'?'sprites/retrato-raasa-v64.webp':'sprites/retrato-'+n.toLowerCase()+'-v62.webp');});},1500);
 function corEstado(estado){
   return {trabalhando:'#43b84f',delegando:'#3a7bd5',revisando:'#3a7bd5',pausa:'#f0a832',
    livre:'#7ec850',aguardando:'#e8c33a',bloqueada:'#e05236'}[estado]||'#b9a06a';}
@@ -1209,8 +1215,8 @@ function renderMenu(manterScroll){
   if(!p||!el)return;
   var scroll=manterScroll?el.scrollTop:0,agora=new Date(),h='';
   var chave=p.nome.toLowerCase();
-  var retrato=imgMenu('sprites/retrato-'+chave+'-v62.webp');
-  var idle=imgMenu('sprites/idle-'+chave+'.webp');
+  var retrato=imgMenu(chave==='raasa'?'sprites/retrato-raasa-v64.webp':'sprites/retrato-'+chave+'-v62.webp');
+  var idle=imgMenu(chave==='raasa'?'sprites/idle-raasa-v64.webp':'sprites/idle-'+chave+'.webp');
   h+='<button class="fechar" aria-label="Fechar" onclick="fecharMenu()">✕</button>';
   h+='<div class="plaque"><h2>'+escHtml(p.nome)+'</h2>'+
      (CARGOS_MENU[p.nome]?'<div class="cargo">'+escHtml(CARGOS_MENU[p.nome])+'</div>':'')+'</div>';
