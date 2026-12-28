@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<title>Escritório Virtual das IAs — sala pixel v51 qualidade 2x sprites base64 canvas fisico conversando nos 13 sem digitando 2026-12-27</title>
+<title>Escritorio Virtual das IAs - sala pixel v58 previa tampo inteiro 2026-12-28</title>
 <style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#141a33}body{display:flex;align-items:center;justify-content:center;height:100dvh}canvas{display:block;box-shadow:0 18px 50px rgba(0,0,0,.5)}</style>
 </head><body>
 <canvas id="sala" width="1792" height="1344" aria-label="Sala pixel art do escritório virtual com as dez IAs e Tohru, Hirako e Rize provisórios"></canvas>
@@ -25,7 +25,7 @@ function imgSprite(caminho){
     .catch(function(){i.src=caminho;});
   return i;
 }
-var MASCARA=imgSprite('sprites/mascara.webp');
+var MASCARA=imgSprite('sprites/mascara-v54.webp');
 var PROF=null,PROF_BLOCO=null; /* Uint16Array 1792x1344 + maximo por bloco 16x16 */
 MASCARA.onload=function(){
   var c=document.createElement('canvas');c.width=1792;c.height=1344;
@@ -44,7 +44,7 @@ function profundidadeEm(x,y){
   if(x<0||y<0||x>=1792||y>=1344)return 9999;
   return PROF[y*1792+x];
 }
-var BG=imgSprite('sprites/fundo.webp');
+var BG=imgSprite('sprites/fundo-v58.webp');
 var SPRITES={"Ru": {"quadros": [6, 6, 6], "faseIdle": 9.1, "mesa": 0, "img": "sprites/andar-ru.webp", "idle": "sprites/idle-ru.webp"}, "Jarvis": {"quadros": [6, 6, 6], "faseIdle": 10.6, "mesa": 1, "img": "sprites/andar-jarvis.webp", "idle": "sprites/idle-jarvis.webp"}, "Nya": {"quadros": [6, 6, 6], "faseIdle": 12.1, "mesa": 2, "img": "sprites/andar-nya.webp", "idle": "sprites/idle-nya.webp"}, "Tia": {"quadros": [6, 6, 4], "faseIdle": 13.6, "mesa": 3, "img": "sprites/andar-tia.webp", "idle": "sprites/idle-tia.webp"}, "Flora": {"quadros": [11, 11, 12], "faseIdle": 0, "mesa": 4, "img": "sprites/andar-flora.webp", "idle": "sprites/idle-flora.webp"}, "Ann": {"quadros": [10, 11, 8], "faseIdle": 1.7, "mesa": 5, "img": "sprites/andar-ann.webp", "idle": "sprites/idle-ann.webp"}, "Yaa": {"quadros": [9, 9, 10], "faseIdle": 3.1, "mesa": 6, "img": "sprites/andar-yaa.webp", "idle": "sprites/idle-yaa.webp"}, "Hakuren": {"quadros": [7, 7, 6], "faseIdle": 4.6, "mesa": 7, "img": "sprites/andar-hakuren.webp", "idle": "sprites/idle-hakuren.webp"}, "Last": {"quadros": [9, 9, 9], "faseIdle": 6.1, "mesa": 8, "img": "sprites/andar-last.webp", "idle": "sprites/idle-last.webp"}, "Ria": {"quadros": [8, 8, 8], "faseIdle": 7.6, "mesa": 9, "img": "sprites/andar-ria.webp", "idle": "sprites/idle-ria.webp"}, "Tohru": {"quadros": [4, 4, 4], "faseIdle": 15.1, "mesa": -1, "img": "sprites/andar-tohru.webp", "idle": "sprites/idle-tohru.webp"}, "Hirako": {"quadros": [4, 4, 4], "faseIdle": 16.6, "mesa": -1, "img": "sprites/andar-hirako.webp", "idle": "sprites/idle-hirako.webp"}, "Rize": {"quadros": [4, 4, 4], "faseIdle": 18.1, "mesa": -1, "img": "sprites/andar-rize.webp", "idle": "sprites/idle-rize.webp"}};
 var CAFE_FOLHAS={Ru:imgSprite('sprites/cafe-ru.webp'),Jarvis:imgSprite('sprites/cafe-jarvis.webp'),Nya:imgSprite('sprites/cafe-nya.webp'),Tia:imgSprite('sprites/cafe-tia.webp'),Flora:imgSprite('sprites/cafe-flora.webp'),Ann:imgSprite('sprites/cafe-ann.webp'),Yaa:imgSprite('sprites/cafe-yaa.webp'),Hakuren:imgSprite('sprites/cafe-hakuren.webp'),Last:imgSprite('sprites/cafe-last.webp'),Ria:imgSprite('sprites/cafe-ria.webp'),Tohru:imgSprite('sprites/cafe-tohru.webp'),Hirako:imgSprite('sprites/cafe-hirako.webp'),Rize:imgSprite('sprites/cafe-rize.webp')};
 /* v31: lounge sentado relaxando nos 13 (chefe aprovou Tia 2026-12-25) */
@@ -56,8 +56,8 @@ var LOUNGE_FOLHAS={Ru:imgSprite('sprites/lounge-ru.webp'),Jarvis:imgSprite('spri
    desce de volta. Com os dois jogando, bolinha vai e volta em
    ciclo de 1600ms sincronizado com os golpes (oeste bate em 0,
    leste em 800). Vaso oeste removido do fundo/mascara. */
-var PINGUE_FOLHAS={Hirako:imgSprite('sprites/pingue-hirako.webp'),Ria:imgSprite('sprites/pingue-ria.webp')};
-var PINGUE_RAQUETES={vermelha:imgSprite('sprites/raquete-vermelha.webp'),azul:imgSprite('sprites/raquete-azul.webp')};
+var PINGUE_FOLHAS={Hirako:imgSprite('sprites/pingue-hirako-v54.webp'),Ria:imgSprite('sprites/pingue-ria-v54.webp')};
+var PINGUE_RAQUETES={vermelha:imgSprite('sprites/raquete-vermelha-v52.webp'),azul:imgSprite('sprites/raquete-azul-v52.webp')};
 var PINGUE_LADOS={Hirako:{cor:'vermelha',mesaX:1207,mesaY:888,maoX:1098,maoY:812,batida:0},
  Ria:{cor:'azul',mesaX:1388,mesaY:882,maoX:1490,maoY:812,batida:800}};
 function estadoPingue(p,agora){
@@ -88,7 +88,7 @@ function desenharPingue(agora){
     var prog=e&&e.presente?e.progresso:0;
     var x=lado.mesaX+(lado.maoX-lado.mesaX)*prog;
     var y=lado.mesaY+(lado.maoY-lado.mesaY)*prog-Math.sin(Math.PI*prog)*38;
-    var esc=1-0.45*prog,w=img.naturalWidth*esc,h=img.naturalHeight*esc;
+    var esc=(1-0.45*prog)/2,w=img.naturalWidth*esc /* v52: raquete 2x limpa, mesmo tamanho desenhado */,h=img.naturalHeight*esc;
     ctx.save();ctx.translate(x,y);ctx.rotate((nome==='Hirako'?-0.5:0.5)*prog);
     ctx.drawImage(img,-w/2,-h/2,w,h);ctx.restore();
   });
@@ -249,11 +249,18 @@ function dentroSolido(x,y,margem){
 /* v28: 3 pontos separados no corredor livre do cafe (x~1540),
    atribuidos por ordem de pausa p/ nao se sobreporem */
 /* v29: cafe de frente p/ quem olha (dir baixo, linha de frente da folha) */
-var CAFE_PONTOS=[{x:1540,y:490,dir:'baixo',sentado:0,rotulo:'café'},
- {x:1458,y:748,dir:'baixo',sentado:0,rotulo:'café',via:[]},
- {x:1380,y:780,dir:'baixo',sentado:0,rotulo:'café',via:[{x:1380,y:780}]}];
+/* v52: cafe so no lugar do cafe (balcao norte); nada de tomar
+   cafe passeando/lounge. 3 pontos em frente ao balcao, xicara
+   so parado no ponto (folha de cafe exige onde==='café' e
+   !andando); andando usa folha de andar, sem xicara. */
+var CAFE_PONTOS=[{x:1555,y:495,dir:'baixo',sentado:0,rotulo:'café'},
+ {x:1488,y:518,dir:'baixo',sentado:0,rotulo:'café',
+  via:[{x:1538,y:560},{x:1512,y:545},{x:1496,y:530}]},
+ {x:1608,y:562,dir:'baixo',sentado:0,rotulo:'café',
+  via:[{x:1546,y:560},{x:1580,y:562}]}];
 function entradaCafe(pt){return{x:1458,y:748,
- via:pt.via?pt.via:ENTRADAS.cafe.via.filter(function(v){return v.y>=pt.y-2;})};}
+ via:pt.via?ENTRADAS.cafe.via.filter(function(v){return v.y>=562;}).concat(pt.via)
+           :ENTRADAS.cafe.via};}
 var LOUNGE_PONTOS=[{x:1098,y:735,dir:'baixo',sentado:1,rotulo:'lounge',entrada:{x:986,y:735}}, {x:1100,y:568,dir:'baixo',sentado:1,rotulo:'lounge',entrada:{x:986,y:568}}, {x:1400,y:755,dir:'baixo',sentado:1,rotulo:'lounge',entrada:{x:986,y:760,via:[{x:1400,y:760}]}}];
 var LAZER={
  cafe:{x:1540,y:490,dir:'baixo',sentado:0,rotulo:'café'},
@@ -272,44 +279,50 @@ var LAZER={
    sul:   pés y=948 abaixo das mesas de baixo
    leste: pés x=992 entre mesas e lazer                            */
 var MEIO=596,SUL=948,LESTE=986; /* v25: sem corredor norte */
+/* v52 (chefe 2026-12-28): nao atravessar a mesa p/ sentar/levantar.
+   Sai/entra por tras da fileira: do assento sobe p/ tras das
+   cadeiras (fileira de cima pes y=405, cabeca acima do encosto e
+   pes escondidos atras de cadeira/mesa pela mascara, sem andar
+   na parede; fileira de baixo y=745 atras dos monitores), anda
+   de lado atras da fileira ate o corredor leste (x=986) e so
+   entao desce/sobe p/ o corredor do meio (y=596, atras das
+   cadeiras de baixo). Volta e o reverso exato. */
+function atrasY(mesa){return MESAS[mesa].linha===0?405:745;}
 function rota(p,destino){
-  /* destino: {x,y,tipo:'assento'|'visita'|'lazer',mesa} */
   var pts=[],m=MESAS[p.mesa];
-  /* 1) sair do assento para o corredor da própria fileira */
   if(p.onde==='mesa'){
-    pts.push({x:m.x,y:MEIO}); /* v25: sai p/ o corredor sul, pes no chao */
+    pts.push({x:m.x,y:atrasY(p.mesa)});
+    pts.push({x:LESTE,y:atrasY(p.mesa)});
+    pts.push({x:LESTE,y:MEIO});
   }else if(p.entradaAtual){
-    /* sair do lazer pelo mesmo caminho que entrou (ex.: café desce
-       pelo corredor leste do lounge, nunca pelo sofá) */
     if(p.viaAtual)p.viaAtual.slice().reverse().forEach(function(v){pts.push({x:v.x,y:v.y});});
     pts.push({x:p.entradaAtual.x,y:p.entradaAtual.y});
   }
-  var corredorY = destino.tipo==='visita' ? MESAS[destino.mesa].visitaY
-                : destino.tipo==='assento' ? MEIO
-                : null;
-  if(destino.tipo==='lazer'){
-    /* desce pelo leste até a altura de entrada do ponto, depois entra */
-    var entrada=destino.entrada; /* {x,y} no corredor */
+  if(destino.tipo==='assento'){
+    var ay=atrasY(destino.mesa);
+    var yA=pts.length?pts[pts.length-1].y:p.y;
+    if(Math.abs((pts.length?pts[pts.length-1].x:p.x)-LESTE)>4)pts.push({x:LESTE,y:yA});
+    pts.push({x:LESTE,y:ay});
+    pts.push({x:MESAS[destino.mesa].x,y:ay});
+    pts.push({x:MESAS[destino.mesa].x,y:MESAS[destino.mesa].assentoY});
+  }else if(destino.tipo==='lazer'){
+    var entrada=destino.entrada;
     pts.push({x:LESTE,y:pts.length?pts[pts.length-1].y:p.y});
     pts.push({x:LESTE,y:entrada.y});
     if(entrada.x!==LESTE)pts.push({x:entrada.x,y:entrada.y});
     if(entrada.via)entrada.via.forEach(function(v){pts.push({x:v.x,y:v.y});});
     pts.push({x:destino.x,y:destino.y});
-  }else{
-    var alvoX=destino.x;
-    /* anda pelo corredor atual até a coluna do destino quando é a mesma
-       fileira de corredor; senão vai ao leste, troca de corredor e volta */
+  }else{ /* visita: corredor da fileira do alvo, pelo leste */
+    var corredorY=MESAS[destino.mesa].visitaY;
     var yAtual=pts.length?pts[pts.length-1].y:p.y;
-    if(Math.abs(yAtual-corredorY)<12){ /* v25: 596<->602 e o mesmo corredor */
-      pts.push({x:alvoX,y:corredorY});
+    if(Math.abs(yAtual-corredorY)<12){
+      pts.push({x:destino.x,y:corredorY});
     }else{
       pts.push({x:LESTE,y:yAtual});
       pts.push({x:LESTE,y:corredorY});
-      pts.push({x:alvoX,y:corredorY});
+      pts.push({x:destino.x,y:corredorY});
     }
-    if(destino.tipo==='assento')pts.push({x:alvoX,y:MESAS[destino.mesa].assentoY});
   }
-  /* limpa pontos repetidos / colineares óbvios */
   var limpo=[],ult={x:p.x,y:p.y};
   pts.forEach(function(q){if(Math.hypot(q.x-ult.x,q.y-ult.y)>4){limpo.push(q);ult=q;}});
   return limpo;
@@ -338,8 +351,10 @@ var EXTRA={
    caminho:[{x:1042,y:905}],
    esperaDestino:30000,esperaCasa:30000},
  Rize:{casa:{x:1400,y:747,dir:'baixo',sentado:1,onde:'lounge'},
-   destino:{x:1380,y:780,dir:'baixo',sentado:0,onde:'café'},
-   caminho:[{x:1458,y:748},{x:1380,y:780}],
+   destino:{x:1488,y:518,dir:'baixo',sentado:0,onde:'café'},
+   caminho:[{x:1458,y:748},{x:1470,y:700},{x:1470,y:668},{x:1506,y:664},
+     {x:1538,y:640},{x:1538,y:600},{x:1550,y:596},{x:1538,y:560},
+     {x:1580,y:562},{x:1608,y:562}],
    esperaDestino:8000,esperaCasa:12000}
 };
 var SEM_ANDAR={}; /* provisorio por sprite; definitiva 27/12 por video */
@@ -536,8 +551,10 @@ function desenharPersonagem(p,agora){
   /* sombra só onde os pés estão em chão livre (atrás de móvel ela
      ficaria desenhada sobre o móvel) */
   if(profundidadeEm(p.x,p.y)<=p.y){
-    ctx.fillStyle='rgba(40,25,10,.42)';
-    ctx.beginPath();ctx.ellipse(p.x,p.y+1,40,12,0,0,7);ctx.fill(); /* v25: sombra ancorada nos pes */
+    var _sg=ctx.createRadialGradient(p.x,p.y+1,2,p.x,p.y+1,38);
+    _sg.addColorStop(0,'rgba(40,25,10,.40)');_sg.addColorStop(0.65,'rgba(40,25,10,.22)');_sg.addColorStop(1,'rgba(40,25,10,0)');
+    ctx.save();ctx.translate(p.x,p.y+1);ctx.scale(1,0.32);ctx.translate(-p.x,-(p.y+1));
+    ctx.fillStyle=_sg;ctx.beginPath();ctx.arc(p.x,p.y+1,38,0,7);ctx.fill();ctx.restore(); /* v57: sombra suave */
   }
   var celW=img.naturalWidth/Math.max.apply(null,p.quadros);
   if(!andando)celW=img.naturalWidth/((cafeJarvis||lounge||pingue||fliperama||conversando)?4:12);
