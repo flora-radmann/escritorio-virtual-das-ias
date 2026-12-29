@@ -1115,7 +1115,7 @@ function desenharPersonagem(p){
  const bob=passada?3:0;
  const sway=p.andando&&(p.dir==='down'||p.dir==='up')?(idx===1?-1.5:idx===3?1.5:0):0;
  const esc=1;const w=99,h=90;
- const sentadoY=p.sentado?(p.lugar&&p.lugar.costas?-72:p.acao==='trabalhando'?-14:p.acao==='chefe'?-16:p.acao==='conversando'?4:p.acao==='descansando'?12:-6):0; /* trabalhando: quadril no assento, nao em pe atras do encosto */
+ const sentadoY=p.sentado?(p.lugar&&p.lugar.costas?-72:p.acao==='trabalhando'?4:p.acao==='chefe'?-16:p.acao==='conversando'?4:p.acao==='descansando'?12:-6):0; /* trabalhando: posicao igual a original; so nao corta o personagem (corte=160 abaixo) */
  const baseY=p.y+sentadoY;
  if(!(p.lugar&&p.lugar.costas)){ctx.fillStyle='#00000033';
  ctx.beginPath();ctx.ellipse(p.x,p.y+4,17,5,0,0,7);ctx.fill()}
