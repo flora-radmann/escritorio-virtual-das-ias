@@ -280,7 +280,7 @@ function lugares(){
   /* videogame só sentado no sofá de costas para a TV: nada de lugar em pé
      entre TV e sofá, que desenhava o personagem sobre o encosto. */
   if(o.tipo==='sofa')for(let i=1;i<3;i++)L.push({acao:'videogame',rotulo:'jogando no console',
-    assento:{x:o.x+i*2-1.5,y:o.y+.55},frente:{x:o.x+i*2-1,y:o.y+1},dir:'up',sentado:true,costas:true,lado:i-1}); /* centros dos 2 lugares */
+    assento:{x:o.x+i*2-1.5,y:o.y+.55},frente:{x:o.x+i*2-1,y:o.y+1},dir:'up',sentado:true,costas:true,lado:i-1,sentadoSprite:true,baseDesloc:-86}); /* centros dos 2 lugares */
   if(o.tipo==='pinball')L.push({acao:'pinball',rotulo:'jogando pinball',
     assento:null,frente:{x:o.x,y:o.y+2},dir:'up',sentado:false});
   if(o.tipo==='mesaJogos'){
@@ -299,7 +299,7 @@ function lugares(){
   if(o.tipo==='rede')L.push({acao:'descansando',rotulo:'descansando na rede',
     assento:{x:o.x+1,y:o.y},frente:{x:o.x+1,y:o.y+1},dir:'down',sentado:true});
   if(o.tipo==='banquetaBar')L.push({acao:'cafe',rotulo:'café na banqueta',
-    assento:{x:o.x,y:o.y},frente:{x:o.x,y:o.y+1},dir:'up',sentado:true});
+    assento:{x:o.x,y:o.y},frente:{x:o.x,y:o.y+1},dir:'up',sentado:true,sentadoSprite:true,baseDesloc:-4});
   if(o.tipo==='cadeiraCafe'){
    const dir=dirCadeiraCafe(o);
    let fx=o.x,fy=o.y+1;
@@ -310,10 +310,10 @@ function lugares(){
    L.push({acao:'conversando',rotulo:'café na mesa',cadeiraCafe:true,assento:{x:o.x,y:o.y},
     frente:{x:fx,y:fy},dir,sentado:true})}
   if(o.tipo==='poltronaBar')L.push({acao:'descansando',rotulo:'descansando na poltrona',
-    assento:{x:o.x+.5,y:o.y+.6},frente:{x:o.x+1,y:o.y+2},dir:'down',sentado:true});
+    assento:{x:o.x+.5,y:o.y+.6},frente:{x:o.x+1,y:o.y+2},dir:'down',sentado:true,sentadoSprite:true,baseDesloc:4});
   if(o.tipo==='sofaLounge')for(let i=1;i<3;i++)L.push({acao:'descansando',
     rotulo:'descansando no sofá',assento:{x:o.x+i*2-1.5,y:o.y+.6},
-    frente:{x:o.x+i*2-1,y:o.y+2},dir:'down',sentado:true}); /* centros das 2 almofadas */
+    frente:{x:o.x+i*2-1,y:o.y+2},dir:'down',sentado:true,sentadoSprite:true,baseDesloc:4}); /* centros das 2 almofadas */
   if(o.tipo==='balcaoBar')for(let i=1;i<5;i+=2)L.push({acao:'cafe',
     rotulo:'café no balcão',assento:null,frente:{x:o.x+i,y:o.y+2},dir:'up',sentado:false});
   if(o.tipo==='maquinaCafe')L.push({acao:'cafe',rotulo:'pegando café',
@@ -335,10 +335,10 @@ function lugares(){
     assento:{x:o.x+.5,y:o.y+.85},frente:{x:o.x+1,y:o.y+4},dir:'down',sentado:true});
   if(o.tipo==='sofaVisita')for(let i=1;i<3;i++)L.push({acao:'descansando',
     rotulo:'descansando no sofá do chefe',assento:{x:o.x+i*2-1.5,y:o.y+.6},
-    frente:{x:o.x+i*2-1,y:o.y+2},dir:'down',sentado:true}); /* centros das 2 almofadas */
+    frente:{x:o.x+i*2-1,y:o.y+2},dir:'down',sentado:true,sentadoSprite:true,baseDesloc:4}); /* centros das 2 almofadas */
   if(o.tipo==='poltronaVisita')L.push({acao:'descansando',
     rotulo:'descansando na poltrona do chefe',assento:{x:o.x+.5,y:o.y+.6},
-    frente:{x:o.x+1,y:o.y+2},dir:'down',sentado:true});
+    frente:{x:o.x+1,y:o.y+2},dir:'down',sentado:true,sentadoSprite:true,baseDesloc:4});
   if(['estanteChefe','cofreChefe','arquivoChefe'].includes(o.tipo))
    L.push({acao:'lendo',rotulo:'na sala do chefe',assento:null,
     frente:{x:o.x,y:o.y+2},dir:'up',sentado:false});
@@ -1172,13 +1172,13 @@ function desenharPersonagem(p){
  ctx.save();
  const jogandoPingue=p.estado==='acao'&&p.acao==='pingue'&&IMG_PINGUE[p.nome]&&
   IMG_PINGUE[p.nome].complete&&IMG_PINGUE[p.nome].naturalWidth;
- const sentadoCadeira=p.sentado&&p.lugar&&(p.lugar.cadeiraCafe||p.lugar.pufe)&&IMG_SENTADO[p.nome]&&
+ const sentadoCadeira=p.sentado&&p.lugar&&(p.lugar.cadeiraCafe||p.lugar.pufe||p.lugar.sentadoSprite)&&IMG_SENTADO[p.nome]&&
   IMG_SENTADO[p.nome].complete&&IMG_SENTADO[p.nome].naturalWidth;
  if(jogandoPingue){const lado=p.lugar&&p.lugar.lado===1?1:0;
   const colP=lado*3+quadroPingue(lado),pw=98;
   ctx.drawImage(IMG_PINGUE[p.nome],colP*180,0,180,180,p.x-pw/2,baseY-pw+8,pw,pw)}
  else if(sentadoCadeira){const colS={down:0,right:1,up:2,left:3}[p.dir];
-  const cadeiraBase=(p.lugar.assento.y+1)*T;
+  const cadeiraBase=(p.lugar.assento.y+1)*T+(p.lugar.baseDesloc||0);
   ctx.drawImage(IMG_SENTADO[p.nome],colS*170,0,170,235,p.x-42.5,cadeiraBase-117.5,85,117.5);
   if(p.dir==='up'&&p.lugar.cadeiraCafe){const enc=IMG_CADEIRA_COSTAS.encosto; /* encosto na frente da parte inferior */
    if(enc.complete&&enc.naturalWidth)ctx.drawImage(enc,p.x-18,cadeiraBase-72,36,72)}}
@@ -1212,7 +1212,7 @@ function desenhar(){
  const lista=[];
  for(const o of MAPA)if(!CATALOGO[o.tipo].parede)
   lista.push({base:(o.tipo==='teiaZabuton'||o.tipo==='almofadaZabuton')?(o.y+1)*T:o.tipo==='cadeiraChefe'?(o.y+1)*T:o.tipo==='monitorChefe'?(o.y+3)*T:(o.y+CATALOGO[o.tipo].h)*T,fn:()=>desenharMovel(o)});
- for(const p of [...npcs,player])lista.push({base:(p.lugar&&p.lugar.costas)?p.y-40:(p.sentado&&p.acao==='trabalhando')?p.y+40:(p.estado==='acao'&&p.acao&&p.acao!=='chefe')?p.y+2.2*T: /* sentado: frente do encosto, atras da mesa */(p.sentado&&(p.acao==='trabalhando'||p.acao==='chefe'))?p.y+30:(p.sentado&&p.acao==='descansando')?p.y+34:p.y+2,fn:()=>desenharPersonagem(p)}); /* usando movel = na frente dele */
+ for(const p of [...npcs,player])lista.push({base:(p.lugar&&p.lugar.costas)?p.y-40:(p.sentado&&p.acao==='trabalhando')?p.y+40:(p.estado==='acao'&&p.acao&&p.acao!=='chefe')?p.y+2.2*T: /* sentado: frente do encosto, atras da mesa */(p.sentado&&(p.acao==='trabalhando'||p.acao==='chefe'))?p.y+30:(p.sentado&&p.acao==='descansando')?p.y+(p.lugar&&p.lugar.sentadoSprite?62:34):p.y+2,fn:()=>desenharPersonagem(p)}); /* usando movel = na frente dele */
  lista.push({base:zabuton.y+2,fn:desenharZabuton});
  {const o=MAPA.find(m=>m.tipo==='pingue');
   if(o)lista.push({base:(o.y+CATALOGO.pingue.h)*T+1,fn:desenharBolinhaPingue})}
