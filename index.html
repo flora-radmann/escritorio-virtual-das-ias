@@ -1055,14 +1055,14 @@ function desenharPersonagem(p){
  const bob=passada?3:0;
  const sway=p.andando&&(p.dir==='down'||p.dir==='up')?(idx===1?-1.5:idx===3?1.5:0):0;
  const esc=1;const w=99,h=90;
- const sentadoY=p.sentado?(p.acao==='trabalhando'?4:p.acao==='chefe'?-16:p.acao==='conversando'?-2:p.acao==='descansando'?12:-13):0; /* trabalhando: quadril no assento, nao em pe atras do encosto */
+ const sentadoY=p.sentado?(p.acao==='trabalhando'?4:p.acao==='chefe'?-16:p.acao==='conversando'?4:p.acao==='descansando'?12:-6):0; /* trabalhando: quadril no assento, nao em pe atras do encosto */
  const baseY=p.y+sentadoY;
  ctx.fillStyle='#00000033';
  ctx.beginPath();ctx.ellipse(p.x,p.y+4,17,5,0,0,7);ctx.fill();
  ctx.save();
  if(p.dir==='left'){ctx.translate(p.x,0);ctx.scale(-1,1);ctx.translate(-p.x,0)}
  if(p.sentado){
-  const corte=p.acao==='trabalhando'?118:p.acao==='chefe'?125:p.acao==='conversando'?138:p.acao==='descansando'?160:(p.dir==='down'?140:120); /* corta na cintura: pernas atras da mesa */
+  const corte=p.acao==='trabalhando'?118:p.acao==='chefe'?125:160; /* so atras de mesa corta; cadeira/cafe: corpo inteiro, pernas penduradas na frente do assento */
   const dh=h*corte/160;
   ctx.drawImage(imgPer,col*176,LINHA[p.nome]*160,176,corte,p.x-w/2+sway,baseY-h+6-bob,w,dh);
  }else ctx.drawImage(imgPer,col*176,LINHA[p.nome]*160,176,160,p.x-w/2+sway,baseY-h+6-bob,w,h);
