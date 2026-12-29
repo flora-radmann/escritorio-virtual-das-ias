@@ -805,10 +805,28 @@ function desenharDivisoria(){
  /* parede inteira acima do piso, mesmo tamanho da dos cômodos */
  faceParede(px0,meio,paredeTopo,ESTILO_SALA[0]);
  faceParede(meio,px1,paredeTopo,ESTILO_SALA[1])}
+/* Fechamento dos vãos entre salas vizinhas (chefe, 2026-12-29:
+   faixa preta no escritório): o vão de 2 tiles entre cômodos não é
+   vazio preto — é piso contínuo da sala de cima/esquerda até a
+   parede da sala vizinha, como cômodos encostados no Stardew.
+   Preto só fora da casa. Passagens desenhadas depois, por cima. */
+function desenharFechamentos(){
+ const L=19*T-13,R=42*T+13;
+ pisoChefeRect(L,13*T,R,15*T);                                /* chefe -> escritório */
+ piso(L,R,ESTILO_SALA[0].piso,ESTILO_SALA[0].junta,28*T,30*T);/* escritório -> café */
+ pisoZabutonRect(17*T+13,15*T,19*T-13,27*T);                  /* Zabuton -> escritório */
+ piso(42*T+13,44*T-13,ESTILO_SALA[0].piso,ESTILO_SALA[0].junta,15*T,27*T); /* escritório -> jogos */
+ /* cap de madeira nas laterais dos fechamentos horizontais */
+ for(const y0 of [13*T,28*T])for(const x of [L,R-13]){
+  ret(x,y0,13,2*T,'#c97a35');ret(x,y0,4,2*T,'#3a1c08');ret(x+9,y0,4,2*T,'#e09a4e')}
+ /* cap de madeira no topo/base dos fechamentos verticais */
+ for(const x0 of [17*T+13,42*T+13])for(const y of [15*T,27*T-13]){
+  ret(x0,y,2*T-26,13,'#c97a35');ret(x0,y,2*T-26,4,'#3a1c08');ret(x0,y+9,2*T-26,4,'#e09a4e')}}
 function desenharSala(){
- ret(-400,-400,MW*T+800,MH*T+800,'#000');                     /* vazio preto */
+ ret(-400,-400,MW*T+800,MH*T+800,'#000');                     /* vazio preto fora da casa */
  ESTRUTURA.salas.forEach((r,idx)=>desenharComodo(r,idx));
  for(const t of TAPETES)tapete(t);
+ desenharFechamentos();
  desenharDivisoria();desenharPassagemCafe();desenharPassagemChefe();desenharPassagemZabuton();
  for(const o of MAPA)if(CATALOGO[o.tipo].parede)desenharMovel(o)}
 
