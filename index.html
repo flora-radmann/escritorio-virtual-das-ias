@@ -266,17 +266,18 @@ function lugares(){
     assento:null,frente:{x:o.x+i,y:o.y+2},dir:'up',sentado:false});
   if(o.tipo==='fliperama')L.push({acao:'fliperama',rotulo:'jogando fliperama',
     assento:null,frente:o.x>=66?{x:o.x-1,y:o.y}:{x:o.x,y:o.y+1},dir:o.x>=66?'right':'up',sentado:false});
-  if(o.tipo==='tv')for(let i=1;i<3;i++)L.push({acao:'videogame',rotulo:'jogando no console',
-    assento:null,frente:{x:o.x+i,y:o.y+2},dir:'up',sentado:false});
+  /* videogame só sentado no sofá de costas para a TV: nada de lugar em pé
+     entre TV e sofá, que desenhava o personagem sobre o encosto. */
   if(o.tipo==='sofa')for(let i=1;i<3;i++)L.push({acao:'videogame',rotulo:'jogando no console',
-    assento:{x:o.x+i*2-1.5,y:o.y+.55},frente:{x:o.x+i*2-1,y:o.y+1},dir:'up',sentado:true,costas:true}); /* sofa de costas p/ TV: centros dos 2 lugares */
+    assento:{x:o.x+i*2-1.5,y:o.y+.55},frente:{x:o.x+i*2-1,y:o.y+1},dir:'up',sentado:true,costas:true,lado:i-1}); /* centros dos 2 lugares */
   if(o.tipo==='pinball')L.push({acao:'pinball',rotulo:'jogando pinball',
     assento:null,frente:{x:o.x,y:o.y+2},dir:'up',sentado:false});
   if(o.tipo==='mesaJogos'){
-   L.push({acao:'jogos',rotulo:'jogando sinuca',assento:null,
-    frente:{x:o.x+1,y:o.y-1},dir:'down',sentado:false});
-   L.push({acao:'jogos',rotulo:'jogando sinuca',assento:null,
-    frente:{x:o.x+1,y:o.y+2},dir:'up',sentado:false})}
+   /* sinuca nas pontas, de perfil para a mesa: corpo, nome e balão fora do tampo */
+   L.push({acao:'jogos',rotulo:'jogando sinuca',assento:null,sinuca:true,lado:0,
+    frente:{x:o.x-1,y:o.y+1},dir:'right',sentado:false});
+   L.push({acao:'jogos',rotulo:'jogando sinuca',assento:null,sinuca:true,lado:1,
+    frente:{x:o.x+4,y:o.y+1},dir:'left',sentado:false})}
   if(o.tipo==='corrida')L.push({acao:'corrida',rotulo:'correndo no cockpit',
     assento:{x:o.x+.5,y:o.y+1},frente:{x:o.x+1,y:o.y+2},dir:'up',sentado:true});
   if(o.tipo==='pingue'){
@@ -300,8 +301,8 @@ function lugares(){
   if(o.tipo==='poltronaBar')L.push({acao:'descansando',rotulo:'descansando na poltrona',
     assento:{x:o.x+.5,y:o.y+.6},frente:{x:o.x+1,y:o.y+2},dir:'down',sentado:true});
   if(o.tipo==='sofaLounge')for(let i=1;i<3;i++)L.push({acao:'descansando',
-    rotulo:'descansando no sofá',assento:{x:o.x+i-.5,y:o.y+.6},
-    frente:{x:o.x+i,y:o.y+2},dir:'down',sentado:true});
+    rotulo:'descansando no sofá',assento:{x:o.x+i*2-1.5,y:o.y+.6},
+    frente:{x:o.x+i*2-1,y:o.y+2},dir:'down',sentado:true}); /* centros das 2 almofadas */
   if(o.tipo==='balcaoBar')for(let i=1;i<5;i+=2)L.push({acao:'cafe',
     rotulo:'café no balcão',assento:null,frente:{x:o.x+i,y:o.y+2},dir:'up',sentado:false});
   if(o.tipo==='maquinaCafe')L.push({acao:'cafe',rotulo:'pegando café',
@@ -322,8 +323,8 @@ function lugares(){
   if(o.tipo==='cadeiraChefe')L.push({acao:'chefe',rotulo:'sala do chefe',
     assento:{x:o.x+.5,y:o.y+.85},frente:{x:o.x+1,y:o.y+4},dir:'down',sentado:true});
   if(o.tipo==='sofaVisita')for(let i=1;i<3;i++)L.push({acao:'descansando',
-    rotulo:'descansando no sofá do chefe',assento:{x:o.x+i-.5,y:o.y+.6},
-    frente:{x:o.x+i,y:o.y+2},dir:'down',sentado:true});
+    rotulo:'descansando no sofá do chefe',assento:{x:o.x+i*2-1.5,y:o.y+.6},
+    frente:{x:o.x+i*2-1,y:o.y+2},dir:'down',sentado:true}); /* centros das 2 almofadas */
   if(o.tipo==='poltronaVisita')L.push({acao:'descansando',
     rotulo:'descansando na poltrona do chefe',assento:{x:o.x+.5,y:o.y+.6},
     frente:{x:o.x+1,y:o.y+2},dir:'down',sentado:true});
@@ -1137,13 +1138,16 @@ function desenharPersonagem(p){
  /* balãozinho da ação */
  if(p.estado==='acao'&&p.acao&&p.acao!=='trabalhando'){
   const chave={cafe:'cafe',conversando:'conversa',descansando:'sono',lareira:'coracao',chefe:'coracao',lendo:'conversa'}[p.acao]||'surpresa';
-  desenharBalaoEmoji(p.x+38,baseY-h-2-bob,chave,p.x)}
+  const noSofaCostas=p.lugar&&p.lugar.costas;
+  const foraDoMovel=noSofaCostas?(p.lugar.lado?60:-60):(p.lugar&&p.lugar.sinuca)?(p.lugar.lado?48:-48):38;
+  desenharBalaoEmoji(p.x+foraDoMovel,baseY-h+(noSofaCostas?24:-2)-bob,chave,p.x)}
  /* plaquinha */
  ctx.font='bold 12px Georgia';const tw=ctx.measureText(p.nome).width+14;
- const nx=p.x-tw/2,ny=baseY-h-14-bob;
+ const noSofaCostas=p.lugar&&p.lugar.costas;
+ const nx=p.x+(noSofaCostas?(p.lugar.lado?60:-60):0)-tw/2,ny=baseY-h+(noSofaCostas?28:-14)-bob; /* nome ao lado da cabeça, fora do móvel da TV */
  ctx.fillStyle='#fff3cf';ctx.strokeStyle='#7a4a1f';ctx.lineWidth=2;
  ctx.beginPath();ctx.roundRect(nx,ny,tw,18,8);ctx.fill();ctx.stroke();
- ctx.fillStyle='#4a2c14';ctx.textAlign='center';ctx.fillText(p.nome,p.x,ny+13)}
+ ctx.fillStyle='#4a2c14';ctx.textAlign='center';ctx.fillText(p.nome,nx+tw/2,ny+13)}
 function desenhar(){
  ctx.save();
  ctx.translate(innerWidth/2,innerHeight/2);ctx.scale(zoom,zoom);
