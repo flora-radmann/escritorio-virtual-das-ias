@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Novo Escritório — sala da Zabuton D — Ninho (prévia)</title>
+<title>Novo Escritório — controle do Samuel desativado por enquanto</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:Georgia,serif;color:#4a2c14}
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none;background:#000}
@@ -14,10 +14,10 @@
 #pad{position:absolute;right:18px;bottom:18px;display:none;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:4px;z-index:4}
 #pad button{font-size:22px;border:3px solid #5d3715;border-radius:12px;background:#f6dfa8cc}
 #pad .u{grid-column:2}#pad .l{grid-column:1;grid-row:2}#pad .r{grid-column:3;grid-row:2}#pad .d{grid-column:2;grid-row:3}
-@media(pointer:coarse){#pad{display:grid}.hud small{display:none}}
+@media(pointer:coarse){#pad{display:none!important}.hud small{display:block}}
 </style></head><body><div id="wrap"><canvas id="c"></canvas>
 <div class="hud"><b>Novo Escritório</b> · Sala do chefe · Escritório ⇄ Jogos · Café/bar · 15 chibi no molde
-<small>WASD/setas ou clique: andar (pela porta na divisória) · E: conversar/sentar/usar · roda: zoom </small></div>
+<small>Controle do Samuel desativado por enquanto · arraste: mover a câmera · roda: zoom · clique num personagem: conversar</small></div>
 <div id="dialogo"><b id="dnome"></b><p id="dtexto"></p></div>
 <div id="editor"><b>Modo edição (interno)</b><div id="paleta"></div>
 <label><input type="checkbox" id="colisao" checked> mostrar colisão</label>
@@ -346,17 +346,18 @@ if(params.get('foco')==='cafe'){liberarLugar(player);player.x=30.5*T;player.y=34
 if(params.get('foco')==='chefe'){}
 if(params.get('foco')==='zabuton'){liberarLugar(player);player.x=15.5*T;player.y=25.5*T}
 let zoom=params.has('prova')?Math.min(innerWidth/(MW*T+40),innerHeight/(MH*T+40)):(innerWidth<600?1.0:1.12);
-let cam={x:MW*T/2,y:MH*T/2},keys={},dialogo=null;
+const CONTROLE_SAMUEL=false; /* desativado por enquanto a pedido do chefe; true religa WASD/clique/E/pad */
+let cam={x:player.x,y:player.y},keys={},dialogo=null,arrasto=null,arrastou=false;
 function resize(){const d=Math.min(devicePixelRatio||1,2);
  canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',resize);resize();
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+addEventListener('keydown',e=>{if(!CONTROLE_SAMUEL)return;keys[e.key.toLowerCase()]=true;
  if(e.key.toLowerCase()==='e')interagir();
  if(['arrowup','arrowdown',' '].includes(e.key.toLowerCase()))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 canvas.addEventListener('wheel',e=>{e.preventDefault();
  zoom=Math.max(.5,Math.min(2.4,zoom*(e.deltaY<0?1.12:.89)))},{passive:false});
-document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;
+if(CONTROLE_SAMUEL)document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});
  b.addEventListener('pointerup',()=>keys[k]=false);
  b.addEventListener('pointerleave',()=>keys[k]=false)});
@@ -366,7 +367,7 @@ function usarLugar(p,l){
  l.dono=p;p.lugar=l;p.estado='acao';p.acao=l.acao;p.dir=l.dir;p.sentado=l.sentado;p.rota=[];
  if(l.assento){p.x=(l.assento.x+.5)*T;p.y=(l.assento.y+.5)*T}
  else{p.x=(l.frente.x+.5)*T;p.y=(l.frente.y+.5)*T}}
-function interagir(){
+function interagir(){if(!CONTROLE_SAMUEL)return;
  const d=document.getElementById('dialogo');
  if(player.estado==='acao'){ /* levanta e sai pelo tile da frente */
   const l=player.lugar;liberarLugar(player);
@@ -386,13 +387,27 @@ function interagir(){
   document.getElementById('dnome').textContent='Samuel';
   document.getElementById('dtexto').textContent='Sentado/usando: '+melhor.rotulo+'. Aperta E para levantar.';
   d.style.display='block'}}
+canvas.addEventListener('pointerdown',e=>{if(EDITOR)return;
+ arrasto={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};arrastou=false});
+canvas.addEventListener('pointermove',e=>{if(!arrasto||EDITOR)return;
+ const dx=e.clientX-arrasto.x,dy=e.clientY-arrasto.y;
+ if(Math.hypot(dx,dy)>5)arrastou=true;
+ if(arrastou){cam.x=arrasto.cx-dx/zoom;cam.y=arrasto.cy-dy/zoom}});
+addEventListener('pointerup',()=>{arrasto=null});
 canvas.addEventListener('click',e=>{if(EDITOR){editar(e,false);return}
+ if(arrastou){arrastou=false;return}
  const p=telaParaMundo(e);
  const n=npcs.find(n=>Math.abs(n.x-p.x)<30&&p.y<n.y+6&&p.y>n.y-96);
- if(n&&Math.hypot(n.x-player.x,n.y-player.y)<120){interagir();return}
- if(player.estado==='acao')return;
- const tx=Math.floor(p.x/T),ty=Math.floor(p.y/T);
- if(!ocupado(tx,ty))player.rota=caminho({x:Math.floor(player.x/T),y:Math.floor(player.y/T)},{x:tx,y:ty})||[]});
+ const d=document.getElementById('dialogo');
+ if(n){dialogo=n;document.getElementById('dnome').textContent=n.nome+
+   (n.acao?' · '+n.lugar.rotulo:'');
+  document.getElementById('dtexto').textContent=falas[n.nome];d.style.display='block';return}
+ if(CONTROLE_SAMUEL){
+  if(n&&Math.hypot(n.x-player.x,n.y-player.y)<120){interagir();return}
+  if(player.estado==='acao')return;
+  const tx=Math.floor(p.x/T),ty=Math.floor(p.y/T);
+  if(!ocupado(tx,ty))player.rota=caminho({x:Math.floor(player.x/T),y:Math.floor(player.y/T)},{x:tx,y:ty})||[]}
+ else if(dialogo){dialogo=null;d.style.display='none'}});
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(EDITOR)editar(e,true)});
 function telaParaMundo(e){return{x:(e.clientX-innerWidth/2)/zoom+cam.x,
  y:(e.clientY-innerHeight/2)/zoom+cam.y}}
@@ -429,8 +444,9 @@ function mover(p,dx,dy,dt){const nx=p.x+dx*p.vel*dt,ny=p.y+dy*p.vel*dt;
   p.frame+=Math.hypot(dx,dy)*p.vel*dt/14}}
 function atualizar(dt){
  atualizarZabuton(dt);
- let dx=(keys.d||keys.arrowright||keys.right?1:0)-(keys.a||keys.arrowleft||keys.left?1:0);
- let dy=(keys.s||keys.arrowdown||keys.down?1:0)-(keys.w||keys.arrowup||keys.up?1:0);
+ let dx=CONTROLE_SAMUEL?((keys.d||keys.arrowright||keys.right?1:0)-(keys.a||keys.arrowleft||keys.left?1:0)):0;
+ let dy=CONTROLE_SAMUEL?((keys.s||keys.arrowdown||keys.down?1:0)-(keys.w||keys.arrowup||keys.up?1:0)):0;
+ if(!CONTROLE_SAMUEL){player.rota=[];player.andando=false}
  if(dx||dy){player.rota=[];if(player.estado==='acao')interagir()}
  if(dx&&dy){dx*=.707;dy*=.707}
  if(dx||dy)mover(player,dx,dy,dt);
@@ -474,8 +490,9 @@ function atualizar(dt){
     else n.espera=2;
    }else n.espera=2;
   }}
- cam.x=Math.max(innerWidth/2/zoom,Math.min(MW*T-innerWidth/2/zoom,player.x));
- cam.y=Math.max(innerHeight/2/zoom,Math.min(MH*T-innerHeight/2/zoom,player.y));
+ if(CONTROLE_SAMUEL){cam.x=player.x;cam.y=player.y}
+ cam.x=Math.max(innerWidth/2/zoom,Math.min(MW*T-innerWidth/2/zoom,cam.x));
+ cam.y=Math.max(innerHeight/2/zoom,Math.min(MH*T-innerHeight/2/zoom,cam.y));
  if(MW*T<innerWidth/zoom)cam.x=MW*T/2;
  if(MH*T<innerHeight/zoom)cam.y=MH*T/2;
  if(params.has('prova')){cam.x=MW*T/2;cam.y=MH*T/2}}
