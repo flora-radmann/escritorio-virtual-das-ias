@@ -546,7 +546,7 @@ function renderEquipe(){
  if(nota){
   const sinc=[limitesSinc,statusSinc].filter(Boolean).sort().pop();
   nota.textContent=(leituraEquipe.limites&&leituraEquipe.status?
-   'Planilha única lida ao abrir e de hora em hora · sincronizada '+fmtDataLimite(sinc):
+   'Planilha única lida ao abrir e a cada 15 min · sincronização de hora em hora · última '+fmtDataLimite(sinc):
    'Sem acesso à leitura agora · mostrando o último dado bom de '+fmtDataLimite(sinc))}}
 function atualizarDialogoDados(){
  if(!dialogo)return;
@@ -621,7 +621,7 @@ document.getElementById('equipeFechar').addEventListener('click',e=>{
  e.stopPropagation();document.getElementById('equipe').classList.remove('aberto')});
 renderEquipe();
 carregarEquipe();
-setInterval(carregarEquipe,60*60*1000);
+setInterval(carregarEquipe,15*60*1000);
 function abrirDialogo(p,texto){dialogo=p;
  document.getElementById('dnome').textContent=p.nome;
  const fala=texto||falas[p.nome]||'';
