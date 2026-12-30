@@ -1024,7 +1024,7 @@ function desenharSala(){
  ret(-400,-400,MW*T+800,MH*T+800,'#000');                     /* vazio preto fora da casa */
  ESTRUTURA.salas.forEach((r,idx)=>desenharComodo(r,idx));
  for(const t of TAPETES)tapete(t);
- desenharFechamentos();
+ /* divisórias voltam ao antes de 29/12: vão preto entre salas, sem fechamento com piso */
  desenharDivisoria();desenharPassagemCafe();desenharPassagemChefe();desenharPassagemZabuton();
  for(const o of MAPA)if(CATALOGO[o.tipo].parede)desenharMovel(o)}
 
