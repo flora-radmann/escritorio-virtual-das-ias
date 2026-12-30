@@ -6,19 +6,28 @@
 #wrap{position:fixed;inset:0}canvas{width:100%;height:100%;display:block;touch-action:none;background:#000}
 .hud{pointer-events:none;position:absolute;left:12px;top:12px;background:linear-gradient(#fff3cf,#f3d99b);border:4px solid #7a4a1f;outline:2px solid #3d2410;border-radius:10px;padding:9px 13px;box-shadow:0 4px 0 #0007;max-width:min(460px,calc(100vw - 24px))}
 .hud b{font-size:19px}.hud small{display:block;margin-top:3px;font:13px system-ui}
-#dialogo{pointer-events:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(860px,calc(100vw - 20px));min-height:196px;background:linear-gradient(#ffe9b8,#f7d98f);border:6px solid #8a5424;outline:3px solid #3d2410;border-radius:8px;box-shadow:inset 0 0 0 4px #c98a45,0 7px 0 #0009;display:none;z-index:5;padding:18px 20px}
-#dialogo .dcorpo{display:flex;gap:22px;align-items:stretch}
-#dialogo .dinfos{flex:1;min-width:0;padding:4px 2px 18px 4px}
-#dstatus{display:inline-block;font:700 14px Georgia;color:#6b3d16;background:#fff3cf;border:2px solid #a96f35;border-radius:999px;padding:3px 10px;margin-bottom:10px}
-#dtexto{margin:0;font-size:21px;line-height:1.42;color:#3d2410}
-#dlimite{display:block;font:700 15px system-ui;color:#5d3715;margin:0 0 8px}
-@media(max-width:600px){#dlimite{font-size:13px}}
-#dialogo .dseta{position:absolute;left:28px;bottom:12px;font-size:20px;color:#7a4a1f;animation:dpulso .8s infinite alternate}
+#dialogo{pointer-events:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(920px,calc(100vw - 20px));max-height:calc(100vh - 28px);overflow:auto;background:#f8e3b2;border:5px solid #8a5424;outline:3px solid #3d2410;border-radius:14px;box-shadow:inset 0 0 0 3px #d9a45f,0 8px 0 #0009;display:none;z-index:5;padding:0}
+#dialogo .dcorpo{display:flex;align-items:stretch;min-height:300px}
+#dialogo .dficha{flex:0 0 238px;background:linear-gradient(#ecd29a,#e3c07e);border-right:3px solid #b57c3d;border-radius:9px 0 0 9px;padding:20px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+#dretratoImg{width:150px;height:150px;object-fit:cover;background:#b9c9a4;border:4px solid #8a5424;border-radius:12px;box-shadow:inset 0 0 0 3px #d9a45f;image-rendering:pixelated}
+#dnome{margin-top:12px;font:700 30px Georgia;color:#3d2410;line-height:1.05}
+.estadoPill{display:inline-block;margin-top:8px;font:700 15px system-ui;color:#fff;background:#a66a2c;border-radius:999px;padding:4px 14px 5px;line-height:1.15}
+.estadoPill.trabalhando,.estadoPill.esgotada,.estadoPill.bloqueada{background:#a52f27}
+.estadoPill.aguardando{background:#a66a2c}.estadoPill.livre{background:#4d7c35}
+.estadoPill.sem-acesso,.estadoPill.chefe{background:#6f6255}
+#dlimiteGrande{margin-top:18px;font:700 31px Georgia;color:#3d2410;line-height:1}
+#dreset{margin-top:6px;font:16px/1.3 system-ui;color:#4a2c14}
+#dialogo .dinfos{flex:1;min-width:0;padding:24px 28px 22px;display:flex;flex-direction:column}
+.drotulo{font:700 16px system-ui;color:#8a5a24;margin:0 0 5px}
+#dtarefa,#dproximo{font:19px/1.35 system-ui;color:#3d2410;margin:0 0 22px;overflow-wrap:anywhere}
+.barraLimite{height:13px;background:#cfd3d6;border-radius:999px;overflow:hidden;margin-top:auto}
+.barraLimite i{display:block;height:100%;width:0;background:#4d8f3a;border-radius:999px}
+.barraLimite.baixa i{background:#c47b24}.barraLimite.zero i{background:#a52f27}
+#didade{font:14px system-ui;color:#7a5a33;margin:7px 0 18px}
+#dtexto{margin:0;font:20px/1.4 Georgia;color:#3d2410;background:#fff0c4;border:2px solid #b57c3d;border-radius:10px;padding:15px 18px;overflow-wrap:anywhere}
+#dialogo .dseta{position:absolute;right:18px;bottom:10px;font-size:17px;color:#7a4a1f;animation:dpulso .8s infinite alternate}
 @keyframes dpulso{from{transform:translateY(0)}to{transform:translateY(4px)}}
-#dialogo .dretrato{flex:0 0 150px;display:flex;flex-direction:column;align-items:center;gap:7px}
-#dretratoImg{width:150px;height:150px;object-fit:cover;background:linear-gradient(#ffeec2,#f3cf8d);border:5px solid #8a5424;outline:2px solid #3d2410;border-radius:6px;box-shadow:inset 0 0 0 3px #d9a45f;image-rendering:pixelated}
-#dnome{min-width:132px;text-align:center;font:700 21px Georgia;color:#3d2410;background:linear-gradient(#fff0c4,#f2cf8b);border:4px solid #8a5424;outline:2px solid #3d2410;border-radius:6px;padding:3px 12px 5px;box-shadow:0 3px 0 #0006}
-@media(max-width:600px){#dialogo{bottom:8px;min-height:158px;padding:12px 13px;border-width:5px}#dialogo .dcorpo{gap:12px}#dtexto{font-size:16px;line-height:1.35}#dstatus{font-size:12px;margin-bottom:7px}#dialogo .dretrato{flex-basis:104px}#dretratoImg{width:104px;height:104px;border-width:4px}#dnome{min-width:96px;font-size:17px;border-width:3px;padding:2px 8px 4px}#dialogo .dseta{left:18px;bottom:7px;font-size:16px}}
+@media(max-width:600px){#dialogo{bottom:8px;width:calc(100vw - 12px);max-height:calc(100vh - 16px);border-width:4px}#dialogo .dcorpo{min-height:0}#dialogo .dficha{flex-basis:128px;padding:12px 8px}#dretratoImg{width:96px;height:96px;border-width:3px}#dnome{font-size:21px;margin-top:8px}.estadoPill{font-size:12px;padding:3px 9px}#dlimiteGrande{font-size:21px;margin-top:12px}#dreset{font-size:12px}#dialogo .dinfos{padding:14px 14px 16px}.drotulo{font-size:13px}#dtarefa,#dproximo{font-size:15px;margin-bottom:13px}#didade{font-size:12px;margin-bottom:12px}#dtexto{font-size:16px;padding:11px 12px}}
 #editor{position:absolute;right:12px;top:12px;width:240px;background:#fff3cf;border:4px solid #7a4a1f;border-radius:10px;padding:10px;display:none;box-shadow:0 4px 0 #0007;font:13px system-ui;z-index:6;max-height:calc(100vh - 24px);overflow:auto}
 #editor button{margin:2px;padding:6px 8px;border:2px solid #7a4a1f;background:#ffe9b0;border-radius:6px;cursor:pointer}
 #editor button.sel{background:#8fbf5a}#editor textarea{width:100%;height:64px;margin-top:7px;font:10px monospace}
@@ -28,23 +37,28 @@
 @media(pointer:coarse),(max-width:600px){#pad{display:none!important}.hud{left:6px;top:6px;padding:4px 8px;border-width:2px;border-radius:7px;max-width:calc(100vw - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}.hud b{font-size:13px}.hud small{display:none}}
 
 #equipeBtn{position:absolute;right:12px;top:12px;z-index:7;pointer-events:auto;cursor:pointer;font:700 15px Georgia;color:#3d2410;background:linear-gradient(#fff3cf,#f3d99b);border:4px solid #7a4a1f;outline:2px solid #3d2410;border-radius:10px;padding:8px 12px;box-shadow:0 4px 0 #0007}
-#equipe{position:absolute;inset:64px 12px 12px auto;width:min(980px,calc(100vw - 24px));z-index:8;display:none;overflow:auto;background:linear-gradient(#ffe9b8,#f7d98f);border:6px solid #8a5424;outline:3px solid #3d2410;border-radius:10px;box-shadow:0 8px 0 #0009;padding:16px;color:#3d2410}
+#equipe{position:absolute;inset:64px 12px 12px auto;width:min(1080px,calc(100vw - 24px));z-index:8;display:none;overflow:auto;background:#29452f;border:5px solid #8a5424;outline:3px solid #16281a;border-radius:14px;box-shadow:0 8px 0 #0009;padding:18px;color:#fff3cf}
 #equipe.aberto{display:block}
-#equipe .ecab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
-#equipe h2{margin:0;font-size:25px}#equipe .enota{font:13px system-ui;margin-top:4px}
+#equipe .ecab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
+#equipe h2{margin:0;font-size:27px;color:#fff3cf}#equipe .enota{font:13px system-ui;margin-top:5px;color:#e8d9ae}
 #equipeFechar{cursor:pointer;font:700 18px Georgia;color:#3d2410;background:#fff3cf;border:3px solid #7a4a1f;border-radius:8px;padding:4px 10px}
-#equipeGrade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.ecartao{text-align:left;cursor:pointer;background:#fff6d8;border:3px solid #a96f35;border-radius:10px;padding:12px;color:#3d2410;box-shadow:0 3px 0 #0005;font-family:system-ui}
-.ecartao:hover{background:#fff0bd}.ecartao h3{margin:0 0 7px;font:700 20px Georgia}
-.ecartao p{margin:4px 0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
-.ecartao .eestado{display:inline-block;font-weight:700;background:#f3d99b;border:2px solid #a96f35;border-radius:999px;padding:2px 8px;margin-bottom:6px}
-.ecartao.velho{opacity:.78;border-style:dashed}.ecartao.semacesso{background:#eee2c8}
-#dcartao{display:block;font:14px/1.4 system-ui;color:#4a2c14;margin:0 0 8px}
+#equipeGrade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ecartao{display:flex;flex-direction:column;text-align:left;cursor:pointer;background:linear-gradient(#fbe7ba,#f6d99b);border:3px solid #a96f35;border-radius:12px;padding:15px;color:#3d2410;box-shadow:0 3px 0 #0006;font-family:system-ui;min-height:292px}
+.ecartao:hover{background:linear-gradient(#fff0c4,#f8dfaa)}
+.ecartao .ecabecalho{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.ecartao .eretrato{width:64px;height:64px;flex:0 0 64px;object-fit:cover;background:#b9c9a4;border:3px solid #8a5424;border-radius:9px;image-rendering:pixelated}
+.ecartao h3{margin:0;font:700 25px Georgia;line-height:1.05}
+.ecartao .estadoPill{margin-top:6px;font-size:13px;padding:3px 11px}
+.ecartao .elimite{font:700 18px system-ui}.ecartao .ereset{font-size:14px;margin:3px 0 9px;color:#4a2c14}
+.ecartao .barraLimite{margin:0 0 13px}
+.ecartao p{margin:0 0 7px;font-size:14px;line-height:1.38;overflow-wrap:anywhere}
+.ecartao .eidade{margin-top:auto;padding-top:12px;font-size:13px;color:#7a5a33}
+.ecartao.velho{border-style:dashed}.ecartao.semacesso{background:linear-gradient(#eee2c8,#e2d2ae)}
 @media(max-width:900px){#equipeGrade{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){#equipeBtn{right:6px;top:6px;font-size:13px;border-width:2px;padding:5px 8px}#equipe{inset:48px 6px 6px 6px;width:auto;padding:12px;border-width:4px}#equipeGrade{grid-template-columns:1fr}#equipe h2{font-size:21px}#dcartao{font-size:12px}}
+@media(max-width:600px){#equipeBtn{right:6px;top:6px;font-size:13px;border-width:2px;padding:5px 8px}#equipe{inset:48px 6px 6px 6px;width:auto;padding:12px;border-width:4px}#equipeGrade{grid-template-columns:1fr}#equipe h2{font-size:22px}.ecartao{min-height:0;padding:13px}.ecartao .eretrato{width:56px;height:56px;flex-basis:56px}.ecartao h3{font-size:22px}}
 </style></head><body><div id="wrap"><canvas id="c"></canvas>
 <div class="hud"><b>Novo Escritório</b><small>Arraste para mover · pinça: zoom · toque: conversar</small></div>
-<div id="dialogo"><div class="dcorpo"><div class="dinfos"><span id="dstatus"></span><span id="dlimite"></span><span id="dcartao"></span><p id="dtexto"></p></div><div class="dretrato"><img id="dretratoImg" alt=""><b id="dnome"></b></div></div><div class="dseta">▼</div></div>
+<div id="dialogo"><div class="dcorpo"><div class="dficha"><img id="dretratoImg" alt=""><b id="dnome"></b><span id="destado" class="estadoPill"></span><div id="dlimiteGrande"></div><div id="dreset"></div></div><div class="dinfos"><p class="drotulo">Tarefa</p><p id="dtarefa"></p><p class="drotulo">Próximo passo</p><p id="dproximo"></p><div id="dbarra" class="barraLimite"><i></i></div><div id="didade"></div><p id="dtexto"></p></div></div><div class="dseta">▼</div></div>
 <button id="equipeBtn" type="button">Equipe · 15 cartões</button><section id="equipe" aria-label="Cartões das 15 IAs"><div class="ecab"><div><h2>Equipe — 15 IAs</h2><div class="enota" id="equipeNota">Lendo a planilha única…</div></div><button id="equipeFechar" type="button" aria-label="Fechar cartões">×</button></div><div id="equipeGrade"></div></section><div id="editor"><b>Modo edição (interno)</b><div id="paleta"></div>
 <label><input type="checkbox" id="colisao" checked> mostrar colisão</label>
 <textarea id="json"></textarea><button id="exportar">Exportar mapa</button><button id="importar">Importar</button>
@@ -503,20 +517,26 @@ function textoCartao(nome){
  txt+=' · '+textoIdade(d.atualizado);
  if(d.velho)txt+=' · dado velho';
  return txt}
+function classeEstado(estado){return String(estado||'sem acesso').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'')||'sem-acesso'}
+function pctLimite(d){if(!d||d.semLimite)return null;const n=parseFloat(String(d.l.livre).replace(',','.'));return Number.isFinite(n)?Math.max(0,Math.min(100,n)):null}
+function classeBarra(pct){return pct===null||pct===0?'zero':(pct<25?'baixa':'')}
 function escaparHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderEquipe(){
  const grade=document.getElementById('equipeGrade');if(!grade)return;
  grade.innerHTML=EQUIPE15.map(nome=>{
-  const d=dadosCartao(nome);
-  const limite=d.semLimite?'Limite livre: sem acesso<br>Reset: sem acesso':
-   'Limite livre: <b>'+escaparHtml(d.l.livre)+'</b><br>Reset: '+escaparHtml(fmtDataLimite(d.l.reset));
+  const d=dadosCartao(nome),pct=pctLimite(d);
   const estado=d.semStatus?'sem acesso':d.st.estado;
+  const limite=d.semLimite?'Limite livre: sem acesso':'Limite livre: '+escaparHtml(d.l.livre);
+  const reset=d.semLimite?'reset sem acesso':'reset '+escaparHtml(fmtDataLimite(d.l.reset));
   return '<button type="button" class="ecartao'+(d.velho?' velho':'')+
    ((d.semLimite&&d.semStatus)?' semacesso':'')+'" data-nome="'+escaparHtml(nome)+'">'+
-   '<h3>'+escaparHtml(nome)+'</h3><span class="eestado">'+escaparHtml(estado)+'</span>'+
-   '<p>'+limite+'</p><p><b>Tarefa:</b> '+escaparHtml(d.tarefa||'sem acesso')+'</p>'+
-   '<p><b>Próximo passo:</b> '+escaparHtml(d.proximo||'sem próximo passo registrado')+'</p>'+
-   '<p>'+escaparHtml(textoIdade(d.atualizado))+(d.velho?' · <b>dado velho</b>':'')+'</p></button>'}).join('');
+   '<span class="ecabecalho"><img class="eretrato" src="'+(RETRATOS[nome]||'')+'" alt="">'+
+   '<span><h3>'+escaparHtml(nome)+'</h3><span class="estadoPill '+classeEstado(estado)+'">'+escaparHtml(estado)+'</span></span></span>'+
+   '<span class="elimite">'+limite+'</span><span class="ereset">'+reset+'</span>'+
+   '<span class="barraLimite '+classeBarra(pct)+'"><i style="width:'+(pct||0)+'%"></i></span>'+
+   '<p><b>Tarefa:</b> '+escaparHtml(d.tarefa||'sem acesso')+'</p>'+
+   '<p><b>Próximo:</b> '+escaparHtml(d.proximo||'sem próximo passo registrado')+'</p>'+
+   '<span class="eidade">'+escaparHtml(textoIdade(d.atualizado))+(d.velho?' · <b>dado velho</b>':'')+'</span></button>'}).join('');
  grade.querySelectorAll('.ecartao').forEach(el=>el.addEventListener('click',()=>{
   const nome=el.dataset.nome;
   const p=[...npcs,player,zabuton].find(n=>n.nome===nome);
@@ -530,8 +550,28 @@ function renderEquipe(){
    'Sem acesso à leitura agora · mostrando o último dado bom de '+fmtDataLimite(sinc))}}
 function atualizarDialogoDados(){
  if(!dialogo)return;
- document.getElementById('dlimite').textContent=textoLimite(dialogo.nome);
- document.getElementById('dcartao').textContent=textoCartao(dialogo.nome)}
+ const nome=dialogo.nome,estadoEl=document.getElementById('destado');
+ if(nome==='Samuel'){
+  estadoEl.textContent='chefe';estadoEl.className='estadoPill chefe';
+  document.getElementById('dlimiteGrande').textContent='';
+  document.getElementById('dreset').textContent='';
+  document.getElementById('dtarefa').textContent='No Escritório com a equipe';
+  document.getElementById('dproximo').textContent='—';
+  document.getElementById('dbarra').style.display='none';
+  document.getElementById('didade').textContent='';return}
+ const d=dadosCartao(nome),pct=pctLimite(d);
+ const estado=d.semStatus?'sem acesso':d.st.estado;
+ estadoEl.textContent=estado;estadoEl.className='estadoPill '+classeEstado(estado);
+ document.getElementById('dlimiteGrande').textContent=d.semLimite?'sem acesso':d.l.livre+' livre';
+ const reset=parseDataLimite(d.l.reset);
+ document.getElementById('dreset').textContent=d.semLimite?'reset sem acesso':
+  'reset '+fmtDataLimite(d.l.reset)+(reset&&reset<new Date()?' · reset vencido':'');
+ document.getElementById('dtarefa').textContent=d.tarefa||'sem acesso';
+ document.getElementById('dproximo').textContent=d.proximo||'sem próximo passo registrado';
+ const barra=document.getElementById('dbarra');barra.style.display='block';
+ barra.className='barraLimite '+classeBarra(pct);
+ barra.querySelector('i').style.width=(pct||0)+'%';
+ document.getElementById('didade').textContent=textoIdade(d.atualizado)+(d.velho?' · dado velho':'')}
 function buscarAbaEquipe(aba){
  return new Promise((resolve,reject)=>{
   const cb='__equipe_'+aba+'_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
@@ -584,12 +624,10 @@ carregarEquipe();
 setInterval(carregarEquipe,60*60*1000);
 function abrirDialogo(p,texto){dialogo=p;
  document.getElementById('dnome').textContent=p.nome;
- const rotulo=p.nome==='Samuel'?'chefe':(p.lugar?p.lugar.rotulo:(p.rotulo||p.acao||'por aqui'));
- document.getElementById('dstatus').textContent=rotulo;
- document.getElementById('dlimite').textContent=textoLimite(p.nome);
- document.getElementById('dcartao').textContent=textoCartao(p.nome);
- document.getElementById('dtexto').textContent=texto||falas[p.nome]||'';
+ const fala=texto||falas[p.nome]||'';
+ document.getElementById('dtexto').textContent=fala?'“'+fala+'”':'';
  const img=document.getElementById('dretratoImg');img.src=RETRATOS[p.nome]||'';img.alt=p.nome;
+ atualizarDialogoDados();
  document.getElementById('dialogo').style.display='block'}
 function fecharDialogo(){dialogo=null;document.getElementById('dialogo').style.display='none'}
 function interagir(){if(!CONTROLE_SAMUEL)return;
